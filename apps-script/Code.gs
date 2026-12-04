@@ -54,7 +54,8 @@ const DEFAULT_DAYS = 90;
 // v7 = ownership flag; invitations can't be edited/deleted, declined ones hidden
 // v8 = find events whose ID getEventById can't resolve (imported from Outlook)
 // v9 = optional guests on create (allow-listed), invitations emailed
-const SCRIPT_VERSION = 9;
+// v10 = habits backup to a Google Sheet (habits_put / habits_get)
+const SCRIPT_VERSION = 10;
 
 // Only these addresses can be invited through the bridge. The /exec URL is the
 // only credential, so without a list anyone holding it could make the family
@@ -94,7 +95,7 @@ function doGet(e) {
     if (action === 'ping') {
       return json({ ok: true, action: action, version: SCRIPT_VERSION,
                     calendar: cal().getName(),
-                    supports: ['list', 'create', 'update', 'delete', 'masjid', 'guests'] });
+                    supports: ['list', 'create', 'update', 'delete', 'masjid', 'guests', 'habits'] });
     }
     if (action === 'create') {
       return json({ ok: true, action: action, event: createEvent(fromParams(p)) });
@@ -104,6 +105,13 @@ function doGet(e) {
     }
     if (action === 'delete') {
       return json({ ok: true, action: action, deleted: deleteEvent(p.id, p.origStart || p.start) });
+    }
+    if (action === 'habits_put') {
+      habitsPut(p.key, p.value);
+      return json({ ok: true, action: action, key: p.key });
+    }
+    if (action === 'habits_get') {
+      return json({ ok: true, action: action, rows: habitsGet() });
     }
     return json({ ok: false, action: action, error: 'Unknown action: ' + action });
   } catch (err) {
@@ -444,4 +452,94 @@ function json(obj) {
   return ContentService
     .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// HABITS BACKUP
+//
+// The habit tracker lives in the tablet's browser storage; this keeps a copy in
+// a Google Sheet in the family Drive so months of stars and badges survive a
+// reset or a new tablet, and so progress can be checked from a phone.
+//
+// "Data" holds one row per key (a day of ticks, or a settings blob) as JSON —
+// that's what the dashboard restores from. "Summary" is a readable table the
+// dashboard rewrites after each change.
+//
+// FIRST TIME: this needs Sheets access, which the deployment doesn't have yet.
+// Select authorizeHabitsBackup in the editor toolbar and press Run once,
+// approve, and only then deploy a new version — deploying first would make
+// every request (calendar included) fail until it's approved.
+// ═══════════════════════════════════════════════════════════════════════════
+function authorizeHabitsBackup() {
+  var ss = habitsSpreadsheet();
+  Logger.log('Habits backup sheet: ' + ss.getUrl());
+}
+
+function habitsSpreadsheet() {
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('HABITS_SHEET_ID');
+  var ss = null;
+  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; } }
+  if (!ss) {
+    ss = SpreadsheetApp.create('Home Dashboard – Habits backup');
+    props.setProperty('HABITS_SHEET_ID', ss.getId());
+    var sh = ss.getSheets()[0];
+    sh.setName('Data');
+    sh.appendRow(['Key', 'JSON', 'Updated']);
+    sh.setFrozenRows(1);
+  }
+  return ss;
+}
+
+// Keys are restricted to the shapes the dashboard writes, and values must be
+// JSON, so the bridge URL can't be used to dump arbitrary content in the Sheet.
+var HABIT_KEY_RE = /^(day:\d{4}-\d{2}-\d{2}|meta:[a-z]{1,20}|summary)$/;
+
+function habitsPut(key, value) {
+  if (!HABIT_KEY_RE.test(String(key || ''))) throw new Error('Bad habits key: ' + key);
+  value = String(value || '');
+  if (value.length > 20000) throw new Error('Habits value too large');
+  var parsed = JSON.parse(value);   // throws on non-JSON
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var ss = habitsSpreadsheet();
+    var sh = ss.getSheetByName('Data');
+    var last = sh.getLastRow();
+    var keys = last > 1 ? sh.getRange(2, 1, last - 1, 1).getValues().map(function (r) { return r[0]; }) : [];
+    var i = keys.indexOf(key);
+    var row = [key, value, new Date()];
+    if (i >= 0) sh.getRange(i + 2, 1, 1, 3).setValues([row]);
+    else sh.appendRow(row);
+    if (key === 'summary') writeHabitsSummary(ss, parsed);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function habitsGet() {
+  var sh = habitsSpreadsheet().getSheetByName('Data');
+  var last = sh.getLastRow();
+  var out = {};
+  if (last < 2) return out;
+  sh.getRange(2, 1, last - 1, 2).getValues().forEach(function (r) {
+    if (r[0] && r[0] !== 'summary') out[r[0]] = String(r[1]);
+  });
+  return out;
+}
+
+function writeHabitsSummary(ss, s) {
+  var sh = ss.getSheetByName('Summary') || ss.insertSheet('Summary', 0);
+  sh.clear();
+  var rows = [['Person', 'Level', 'Lifetime stars', 'Stars to spend', 'Stars this week',
+               'Stars last week', 'Best streak (days)', 'Badges', 'Updated']];
+  (s.people || []).forEach(function (p) {
+    rows.push([p.name, p.level, p.lifetime, p.spendable, p.week, p.lastWeek, p.bestStreak, p.badges, new Date()]);
+  });
+  sh.getRange(1, 1, rows.length, rows[0].length).setValues(rows);
+  sh.getRange(1, 1, 1, rows[0].length).setFontWeight('bold');
+  sh.setFrozenRows(1);
+  sh.autoResizeColumns(1, rows[0].length);
 }

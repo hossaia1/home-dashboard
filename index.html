@@ -446,7 +446,78 @@
     .hp-btn.all-done { border-color: var(--edge-green); background: var(--tint-green); }
     .hp-btn.all-done .hp-count { color: var(--green); font-weight: 700; }
 
-    .hb-modal { width: 560px; }
+    .hb-modal { width: 640px; max-height: calc(100vh - 40px); }
+    .hb-pane { overflow-y: auto; min-height: 0; flex: 1; -webkit-overflow-scrolling: touch; }
+    .hb-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); }
+    .hb-tab { flex: 1; min-height: 46px; border: none; background: none; color: var(--text-4); font-family: inherit;
+              font-size: calc(17px * var(--ui-scale, 1)); font-weight: 600; cursor: pointer;
+              border-bottom: 3px solid transparent; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .hb-tab.on { color: var(--text); border-bottom-color: var(--blue); }
+    .hb-starpill { font-size: calc(18px * var(--ui-scale, 1)); font-weight: 700; color: var(--amber);
+                   background: var(--tint-amber); border-radius: 20px; padding: 4px 12px; white-space: nowrap; }
+    .hp-stars { color: var(--amber); font-weight: 700; }
+    .hb-streak .ti-shield-check { color: var(--green); }
+    .hb-streak .ti-shield-off { color: var(--text-5); }
+
+    /* Progress tab */
+    .pg-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0 14px; }
+    .pg-stat { background: var(--surface); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+    .pg-lbl { font-size: calc(13px * var(--ui-scale, 1)); color: var(--text-4); }
+    .pg-val { font-size: calc(26px * var(--ui-scale, 1)); font-weight: 700; color: var(--text); }
+    .pg-val small { font-size: 0.55em; color: var(--text-4); font-weight: 600; }
+    .pg-bar { height: 10px; border-radius: 5px; background: var(--border-2); margin-top: 8px; overflow: hidden; }
+    .pg-bar > div { height: 100%; background: var(--green); border-radius: 5px; }
+    .pg-up { color: var(--green); font-size: 0.55em; } .pg-down { color: var(--coral); font-size: 0.55em; }
+    .pg-head { display: flex; align-items: center; gap: 8px; margin: 14px 0 8px; font-size: calc(17px * var(--ui-scale, 1));
+               font-weight: 700; color: var(--text-2); }
+    .pg-head .ibtn { min-height: 40px; padding: 4px 12px; }
+    .pg-months { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+    .pg-habit { font-size: calc(15px * var(--ui-scale, 1)); font-weight: 600; color: var(--text-3); margin-bottom: 4px;
+                white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pg-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+    .pg-cal span { aspect-ratio: 1; border-radius: 4px; background: var(--surface); font-size: 10px; color: var(--text-5);
+                   display: flex; align-items: center; justify-content: center; }
+    .pg-cal span.blank { background: none; }
+    .pg-cal span.l1 { background: rgba(63,185,80,0.35); color: var(--card); }
+    .pg-cal span.l2 { background: rgba(63,185,80,0.55); color: var(--card); }
+    .pg-cal span.l3 { background: rgba(63,185,80,0.75); color: var(--card); }
+    .pg-cal span.l4 { background: var(--green); color: var(--card); }
+    .pg-cal span.l5 { background: var(--amber); color: var(--card); }
+    .pg-cal span.today { outline: 2px solid var(--blue); outline-offset: -1px; }
+    .pg-legend { display: flex; gap: 4px; align-items: center; font-size: 12px; color: var(--text-5); margin-top: 8px; }
+    .pg-legend span { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+    .bdg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+    .bdg { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+           font-size: calc(13px * var(--ui-scale, 1)); color: var(--text-3); }
+    .bdg i { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+             font-size: 26px; background: var(--tint-amber); color: var(--amber); }
+    .bdg.locked { color: var(--text-5); }
+    .bdg.locked i { background: none; border: 1.5px dashed var(--border-2); color: var(--text-5); }
+
+    /* Rewards tab */
+    .rw-row { display: flex; align-items: center; gap: 12px; padding: 10px 4px; border-bottom: 1px solid var(--rule-soft); }
+    .rw-name { flex: 1; min-width: 0; font-size: calc(20px * var(--ui-scale, 1)); font-weight: 600; color: var(--text); }
+    .rw-cost { font-size: calc(18px * var(--ui-scale, 1)); font-weight: 700; color: var(--amber); white-space: nowrap; }
+    .rw-btn { min-height: 46px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--green); background: var(--tint-green);
+              color: var(--green); font-family: inherit; font-size: calc(16px * var(--ui-scale, 1)); font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .rw-btn.need { border-color: var(--border-2); background: none; color: var(--text-5); font-weight: 600; }
+    .rw-del { border: none; background: none; color: var(--text-5); font-size: 20px; width: 40px; height: 40px; cursor: pointer; }
+    .rw-hist { font-size: calc(14px * var(--ui-scale, 1)); color: var(--text-4); padding: 4px 0; display: flex; gap: 8px; align-items: center; }
+    .rw-add { display: flex; gap: 8px; margin-top: 10px; }
+
+    /* Recap + celebrations */
+    .recap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .recap-card { background: var(--surface); border-radius: 14px; padding: 14px 16px; }
+    .recap-name { font-size: calc(20px * var(--ui-scale, 1)); font-weight: 700; color: var(--text); }
+    .recap-big { font-size: calc(32px * var(--ui-scale, 1)); font-weight: 700; color: var(--amber); }
+    .recap-line { font-size: calc(15px * var(--ui-scale, 1)); color: var(--text-3); margin-top: 2px; }
+    .confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 500; display: none; }
+    .hb-toast { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%) scale(0.9); z-index: 501;
+                background: var(--panel); border: 2px solid var(--amber); color: var(--text); border-radius: 18px;
+                padding: 18px 28px; font-size: calc(26px * var(--ui-scale, 1)); font-weight: 700; text-align: center;
+                opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; max-width: 80%; }
+    .hb-toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    .hb-toast small { display: block; font-size: 0.6em; color: var(--text-3); font-weight: 600; margin-top: 4px; }
     .hb-row { display: flex; align-items: center; gap: 14px; padding: 10px 4px; border-bottom: 1px solid var(--rule-soft); }
     .hb-check { width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0; cursor: pointer;
                 border: 2px solid var(--border-2); background: var(--card); color: transparent;
@@ -463,7 +534,14 @@
     .hb-week { display: flex; gap: 3px; }
     .hb-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--border-2); }
     .hb-dot.on { background: var(--green); }
-    .hb-dot.part { background: var(--edge-green); box-shadow: inset 0 0 0 2px var(--green); }
+    .hb-dot.gold { background: var(--amber); }
+    .hb-check.gold { background: var(--amber); border-color: var(--amber); }
+    .hb-check.multi { font-size: calc(20px * var(--ui-scale, 1)); font-weight: 700; }
+    .hb-minus { width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; cursor: pointer;
+                border: 1px solid var(--border-2); background: none; color: var(--text-4); font-size: 20px;
+                display: flex; align-items: center; justify-content: center; }
+    .hb-modal.editing .hb-minus { display: none; }
+    .hb-bonus { font-size: calc(15px * var(--ui-scale, 1)); color: var(--amber); font-weight: 700; white-space: nowrap; }
     /* Prayer: five taps a day. The left box becomes a counter, the pills toggle. */
     .hb-check.count { color: var(--text-3); font-size: calc(18px * var(--ui-scale, 1)); font-weight: 700; cursor: default; }
     .hb-check.count.part { border-color: var(--edge-green); color: var(--green); }
@@ -954,6 +1032,14 @@
       <input class="s-inp" id="s-ical" type="text" placeholder="https://calendar.google.com/calendar/ical/…" style="font-size:10px">
       <div class="s-hint">Google Calendar → Settings → [your calendar] → Integrate calendar → Secret address in iCal format</div>
     </div>
+    <div class="s-sec">
+      <div class="s-lbl">Habits backup (Google Sheet)</div>
+      <div class="s-hint" id="s-habits-backup"></div>
+      <div style="display:flex;gap:6px">
+        <button class="s-save-btn" onclick="backupHabitsNow()"><i class="ti ti-cloud-upload" style="vertical-align:-2px;margin-right:4px"></i>Back up now</button>
+        <button class="s-save-btn" onclick="restoreHabitsNow()"><i class="ti ti-cloud-download" style="vertical-align:-2px;margin-right:4px"></i>Restore</button>
+      </div>
+    </div>
     <button class="s-save-btn" onclick="saveSettings()">
       <i class="ti ti-device-floppy" style="vertical-align:-2px;margin-right:5px"></i>Save &amp; apply
     </button>
@@ -1001,22 +1087,60 @@
     <div class="ev-modal hb-modal" id="hb-modal">
       <div style="display:flex;align-items:center;gap:10px">
         <div class="ev-ttl" id="hb-title" style="flex:1;margin:0">Habits</div>
+        <span class="hb-starpill" id="hb-starpill"></span>
         <button class="ibtn" id="hb-edit-btn" onclick="toggleHabitEdit()" style="padding:6px 12px;min-height:40px">
           <i class="ti ti-pencil"></i> Edit
         </button>
       </div>
-      <div class="s-hint" id="hb-date" style="font-size:calc(14px * var(--ui-scale,1))"></div>
-      <div id="hb-list"></div>
-      <div class="hb-add">
-        <input class="s-inp ev-in" id="hb-new" placeholder="New habit" autocomplete="off"
-               onkeydown="if(event.key==='Enter')addHabit()">
-        <button class="s-save-btn" style="flex:0 0 auto;width:auto;padding:0 18px;margin:0" onclick="addHabit()">Add</button>
+      <div class="hb-tabs" role="tablist">
+        <button class="hb-tab on" data-tab="today" onclick="setHabitTab('today')"><i class="ti ti-checkbox"></i> Today</button>
+        <button class="hb-tab" data-tab="progress" onclick="setHabitTab('progress')"><i class="ti ti-chart-dots"></i> Progress</button>
+        <button class="hb-tab" data-tab="rewards" onclick="setHabitTab('rewards')"><i class="ti ti-gift"></i> Rewards</button>
       </div>
+      <div class="hb-pane" id="hb-pane-today">
+        <div class="s-hint" id="hb-date" style="font-size:calc(14px * var(--ui-scale,1))"></div>
+        <div id="hb-list"></div>
+        <div class="hb-add">
+          <input class="s-inp ev-in" id="hb-new" placeholder="New habit" autocomplete="off"
+                 onkeydown="if(event.key==='Enter')addHabit()">
+          <button class="s-save-btn" style="flex:0 0 auto;width:auto;padding:0 18px;margin:0" onclick="addHabit()">Add</button>
+        </div>
+      </div>
+      <div class="hb-pane" id="hb-pane-progress" style="display:none"></div>
+      <div class="hb-pane" id="hb-pane-rewards" style="display:none"></div>
       <div class="ev-actions">
         <button class="s-save-btn ev-ok" onclick="closeHabits()">Done</button>
       </div>
     </div>
   </div>
+
+  <!-- Parent PIN (rewards) -->
+  <div class="ev-overlay" id="pin-overlay" style="z-index:420">
+    <div class="ev-modal" style="width:380px">
+      <div class="ev-ttl" id="pin-title">Parent PIN</div>
+      <div class="s-hint" id="pin-hint" style="font-size:calc(14px * var(--ui-scale,1))"></div>
+      <input class="s-inp ev-in" id="pin-input" type="password" inputmode="numeric" maxlength="8" autocomplete="off"
+             style="font-size:28px;letter-spacing:8px;text-align:center" onkeydown="if(event.key==='Enter')pinSubmit()">
+      <div class="s-hint" id="pin-err" style="color:var(--red);min-height:18px"></div>
+      <div class="ev-actions">
+        <button class="s-save-btn" style="background:none;border-color:var(--border-2);color:var(--text-4)" onclick="pinCancel()">Cancel</button>
+        <button class="s-save-btn ev-ok" onclick="pinSubmit()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sunday recap -->
+  <div class="ev-overlay" id="recap-overlay" onclick="if(event.target===this)closeRecap()">
+    <div class="ev-modal" style="width:760px">
+      <div class="ev-ttl" id="recap-title">This week</div>
+      <div id="recap-body" class="recap-grid"></div>
+      <div class="ev-actions"><button class="s-save-btn ev-ok" onclick="closeRecap()">Close</button></div>
+    </div>
+  </div>
+
+  <!-- Celebrations -->
+  <canvas id="confetti" class="confetti"></canvas>
+  <div class="hb-toast" id="hb-toast"></div>
 
   <!-- Surahs: searchable list + player -->
   <div class="pm-overlay" id="sq-overlay">
@@ -1608,7 +1732,7 @@ async function saveSettings() {
   fetchCalendar();
 }
 
-function openSettings()  { document.getElementById('s-panel').classList.add('open'); document.getElementById('s-bd').style.display = 'block'; }
+function openSettings()  { updateHabitBackupStatus(); document.getElementById('s-panel').classList.add('open'); document.getElementById('s-bd').style.display = 'block'; }
 function closeSettings() { document.getElementById('s-panel').classList.remove('open'); document.getElementById('s-bd').style.display = 'none'; }
 
 // ═══════════════════════════════════════════════════════════════
@@ -1693,6 +1817,8 @@ function updateClock() {
   checkAdhanDue();
   // Night mode likewise: derived from the clock, so a frozen tab can't skip it.
   evaluateNightMode();
+  // Habits: Sunday recap + backup retries, once a minute.
+  if (M !== habitMinuteTick._m) { habitMinuteTick._m = M; habitMinuteTick(); }
 }
 
 function setClockModeUI(m) {
@@ -3587,7 +3713,7 @@ async function bridgeCall(action, params = {}) {
   // Only writes are held to the echo. Reads must stay working against an older
   // deployment that doesn't send one, otherwise upgrading the page would break
   // the calendar until the script happened to be redeployed.
-  const isWrite = action === 'create' || action === 'update' || action === 'delete';
+  const isWrite = action === 'create' || action === 'update' || action === 'delete' || action === 'habits_put';
   if (isWrite && data.action !== action) {
     throw new Error(
       `bridge answered "${data.action || 'a plain read'}" instead of "${action}" — ` +
@@ -3757,36 +3883,75 @@ function loadHabits() {
   if (!h.log) h.log = {};
   return h;
 }
+// Two years of daily ticks are kept (a few hundred KB at most). Older days are
+// folded into h.archive so lifetime stars — and therefore levels — never drop.
+const HABIT_KEEP_DAYS = 730;
 function saveHabits(h) {
-  const cutoff = toDateStr(new Date(Date.now() - 120 * 86400000));
-  Object.keys(h.log).forEach(d => { if (d < cutoff) delete h.log[d]; });
+  const cutoff = toDateStr(new Date(Date.now() - HABIT_KEEP_DAYS * 86400000));
+  Object.keys(h.log).forEach(d => {
+    if (d >= cutoff) return;
+    h.archive = h.archive || {};
+    HABIT_PEOPLE.forEach(p => { h.archive[p] = (h.archive[p] || 0) + dayStars(h, d, p); });
+    delete h.log[d];
+  });
   try { localStorage.setItem('hd_habits', JSON.stringify(h)); } catch(_) {}
 }
 const habitKey = (person, habit) => person + '|' + habit;
 
 // A "Prayer" habit is ticked once per prayer rather than once per day. Its log
 // entry is the list of prayers done that day; tapping a prayer again removes it.
-// It only counts as done (for the chip, the dot and the streak) at 5/5.
+// One prayer already counts as done for the day (chip, dot, streak); every extra
+// prayer is a bonus, and all five makes the day "perfect" (gold dot).
 const PRAYER_SLOTS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
-const isPrayerHabit = habit => /^(prayers?|salah|salat|namaz)$/i.test(String(habit).trim());
+// Loose on purpose: "Prayers 🕌", "Pray", "Namaz" or "Rukous" all get the five ticks.
+const isPrayerHabit = habit => /pray|salah|salat|namaz|rukou/i.test(String(habit));
 function habitCountOn(h, dateStr, person, habit) {
   const v = h.log[dateStr] && h.log[dateStr][habitKey(person, habit)];
   if (!v) return 0;
   if (Array.isArray(v)) return v.length;
+  if (typeof v === 'number') return v;
   return isPrayerHabit(habit) ? PRAYER_SLOTS.length : 1;   // legacy single tick = full day
 }
 function habitDoneOn(h, dateStr, person, habit) {
-  const need = isPrayerHabit(habit) ? PRAYER_SLOTS.length : 1;
-  return habitCountOn(h, dateStr, person, habit) >= need;
+  return habitCountOn(h, dateStr, person, habit) >= 1;
+}
+function habitPerfectOn(h, dateStr, person, habit) {
+  return isPrayerHabit(habit) && habitCountOn(h, dateStr, person, habit) >= PRAYER_SLOTS.length;
 }
 
-// Consecutive days done. Not yet ticked today doesn't break it — the day isn't over.
-function habitStreak(h, person, habit) {
-  const d = new Date(); let n = 0;
-  if (!habitDoneOn(h, toDateStr(d), person, habit)) d.setDate(d.getDate() - 1);
-  while (habitDoneOn(h, toDateStr(d), person, habit)) { n++; d.setDate(d.getDate() - 1); }
-  return n;
+// Monday of the week a date falls in, as YYYY-MM-DD — the key for "one rest day
+// per week" and for weekly star totals.
+function weekKey(d) {
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+  return toDateStr(x);
 }
+
+// Consecutive days done. Not yet ticked today doesn't break it — the day isn't
+// over. One missed day per Mon–Sun week is forgiven (a "rest day") so a single
+// slip doesn't wipe out a long streak; a second miss in the same week ends it.
+// Rest days keep the streak alive but don't add to it.
+function habitStreakInfo(h, person, habit) {
+  const today = new Date();
+  const d = new Date(today);
+  if (!habitDoneOn(h, toDateStr(d), person, habit)) d.setDate(d.getDate() - 1);
+  let n = 0, prevMissed = false;
+  const rests = new Set();
+  for (let i = 0; i < HABIT_KEEP_DAYS; i++) {
+    if (habitDoneOn(h, toDateStr(d), person, habit)) { n++; prevMissed = false; }
+    else {
+      const wk = weekKey(d);
+      // Two misses in a row, or a second in the same week, end the streak.
+      if (prevMissed || rests.has(wk)) break;
+      rests.add(wk); prevMissed = true;
+    }
+    d.setDate(d.getDate() - 1);
+  }
+  // A rest day at the far end (before the streak began) isn't really "used".
+  if (prevMissed) rests.delete(weekKey(new Date(d.getTime() + 86400000)));
+  return { n, restUsedThisWeek: rests.has(weekKey(today)) };
+}
+function habitStreak(h, person, habit) { return habitStreakInfo(h, person, habit).n; }
 
 function renderHabitPeople() {
   const host = document.getElementById('habit-people');
@@ -3796,15 +3961,19 @@ function renderHabitPeople() {
     const list = h.people[p];
     const done = list.filter(x => habitDoneOn(h, today, p, x)).length;
     const all = list.length && done === list.length;
+    const stars = spendableStars(h, p);
     return `<button class="hp-btn${all ? ' all-done' : ''}" onclick="openHabits('${p}')">
       <span class="hp-name">${esc(p)}</span>
-      <span class="hp-count">${list.length ? (all ? '✓ all done' : `${done}/${list.length} today`) : 'add habits'}</span>
+      <span class="hp-count">${list.length ? (all ? '✓ all done' : `${done}/${list.length} today`) : 'add habits'}${
+        list.length || stars ? ` · <span class="hp-stars">⭐${stars}</span>` : ''}</span>
     </button>`;
   }).join('');
 }
 
 function openHabits(person) {
   habitPerson = person;
+  habitTab = 'today'; rewardsUnlocked = false;
+  setHabitTab('today', true);
   document.getElementById('hb-modal').classList.toggle('editing', !loadHabits().people[person].length);
   renderHabitList();
   document.getElementById('hb-overlay').style.display = 'flex';
@@ -3827,7 +3996,8 @@ function renderHabitList() {
   document.getElementById('hb-edit-btn').innerHTML = editing
     ? '<i class="ti ti-check"></i> Done editing' : '<i class="ti ti-pencil"></i> Edit';
   document.getElementById('hb-date').textContent = 'Today · ' + new Date().toLocaleDateString(undefined,
-    { weekday: 'long', day: 'numeric', month: 'long' });
+    { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + starsOnDay(h, today, p) + ' ⭐ today';
+  document.getElementById('hb-starpill').textContent = '⭐ ' + spendableStars(h, p);
 
   const list = h.people[p];
   if (!list.length) {
@@ -3837,12 +4007,12 @@ function renderHabitList() {
   }
   document.getElementById('hb-list').innerHTML = list.map((habit, idx) => {
     const done = habitDoneOn(h, today, p, habit);
-    const streak = habitStreak(h, p, habit);
+    const si = habitStreakInfo(h, p, habit), streak = si.n;
     // Last 7 days, oldest first, so you can see the pattern at a glance.
     const week = Array.from({ length: 7 }, (_, k) => {
       const d = new Date(); d.setDate(d.getDate() - (6 - k));
       const ds = toDateStr(d);
-      const cls = habitDoneOn(h, ds, p, habit) ? ' on' : (habitCountOn(h, ds, p, habit) ? ' part' : '');
+      const cls = habitPerfectOn(h, ds, p, habit) ? ' on gold' : (habitDoneOn(h, ds, p, habit) ? ' on' : '');
       return `<span class="hb-dot${cls}"></span>`;
     }).join('');
 
@@ -3850,10 +4020,15 @@ function renderHabitList() {
     const raw = (h.log[today] || {})[habitKey(p, habit)];
     const doneSlots = Array.isArray(raw) ? raw : (raw && multi ? PRAYER_SLOTS : []);
     const count = habitCountOn(h, today, p, habit);
+    const bonus = Math.max(0, count - 1);
+    const perfect = multi && count >= PRAYER_SLOTS.length;
+    // Other habits: tap the box to add one (first = done, more = bonus); the
+    // small minus takes one back. The box shows ×N once there's a bonus.
     const lead = multi
-      ? `<div class="hb-check count${done ? ' done' : (count ? ' part' : '')}" aria-label="${count} of 5 prayers today">${done ? '<i class="ti ti-check"></i>' : count + '/5'}</div>`
-      : `<button class="hb-check${done ? ' done' : ''}" onclick="toggleHabit(${idx})"
-              aria-label="${esc(habit)}: ${done ? 'done' : 'not done'} today"><i class="ti ti-check"></i></button>`;
+      ? `<div class="hb-check${done ? ' done' : ''}${perfect ? ' gold' : ''}" aria-label="${count} of 5 prayers today"><i class="ti ti-check"></i></div>`
+      : `<button class="hb-check${done ? ' done' : ''}${count > 1 ? ' multi' : ''}" onclick="toggleHabit(${idx})"
+              aria-label="${esc(habit)}: ${count} today — tap to add one">${count > 1 ? '×' + count : '<i class="ti ti-check"></i>'}</button>`;
+    const minus = !multi && count ? `<button class="hb-minus" onclick="habitMinus(${idx})" aria-label="Take one back"><i class="ti ti-minus"></i></button>` : '';
     const slots = multi ? `<div class="hb-slots">${PRAYER_SLOTS.map(s => {
         const on = doneSlots.includes(s);
         return `<button class="hb-slot${on ? ' on' : ''}" onclick="toggleHabitSlot(${idx}, '${s}')"
@@ -3865,9 +4040,14 @@ function renderHabitList() {
       <div class="hb-name">${esc(habit)}${slots}
         <div style="display:flex;gap:10px;align-items:center;margin-top:4px">
           <div class="hb-week">${week}</div>
-          ${streak ? `<span class="hb-streak"><i class="ti ti-flame"></i> ${streak} day${streak > 1 ? 's' : ''}</span>` : ''}
+          ${streak ? `<span class="hb-streak"><i class="ti ti-flame"></i> ${streak} day${streak > 1 ? 's' : ''}
+            <i class="ti ${si.restUsedThisWeek ? 'ti-shield-off' : 'ti-shield-check'}"
+               title="${si.restUsedThisWeek ? 'Rest day used this week' : 'Rest day available this week'}"></i></span>` : ''}
+          ${perfect ? `<span class="hb-bonus"><i class="ti ti-star"></i> All 5!</span>`
+            : bonus ? `<span class="hb-bonus"><i class="ti ti-star"></i> +${bonus} bonus</span>` : ''}
         </div>
       </div>
+      ${minus}
       <button class="hb-del" onclick="removeHabit(${idx})" aria-label="Remove ${esc(habit)}"><i class="ti ti-trash"></i></button>
     </div>`;
   }).join('');
@@ -3879,8 +4059,18 @@ function toggleHabit(idx) {
   const today = toDateStr(new Date());
   h.log[today] = h.log[today] || {};
   const k = habitKey(p, habit);
-  if (h.log[today][k]) delete h.log[today][k]; else h.log[today][k] = true;
-  saveHabits(h); renderHabitList(); renderHabitPeople();
+  const n = habitCountOn(h, today, p, habit);
+  h.log[today][k] = Math.min(n + 1, 9);   // capped so a stray double-tap spree stays sane
+  habitCommit(h, [today]);
+}
+function habitMinus(idx) {
+  const h = loadHabits(), p = habitPerson, habit = h.people[p][idx];
+  const today = toDateStr(new Date());
+  const k = habitKey(p, habit);
+  const n = habitCountOn(h, today, p, habit) - 1;
+  if (!h.log[today]) return;
+  if (n > 0) h.log[today][k] = n; else delete h.log[today][k];
+  habitCommit(h, [today]);
 }
 
 // Tick or un-tick one prayer for today. The list is kept in prayer order.
@@ -3894,7 +4084,7 @@ function toggleHabitSlot(idx, slot) {
   set = set.includes(slot) ? set.filter(s => s !== slot) : set.concat(slot);
   set = PRAYER_SLOTS.filter(s => set.includes(s));
   if (set.length) h.log[today][k] = set; else delete h.log[today][k];
-  saveHabits(h); renderHabitList(); renderHabitPeople();
+  habitCommit(h, [today]);
 }
 
 function addHabit() {
@@ -3903,15 +4093,638 @@ function addHabit() {
   if (!name) return;
   const h = loadHabits();
   if (!h.people[habitPerson].some(x => x.toLowerCase() === name.toLowerCase())) h.people[habitPerson].push(name);
-  saveHabits(h); input.value = '';
-  renderHabitList(); renderHabitPeople();
+  input.value = '';
+  habitCommit(h, [], ['people']);
 }
 
 function removeHabit(idx) {
   const h = loadHabits(), habit = h.people[habitPerson][idx];
   if (!confirm(`Remove "${habit}" from ${habitPerson}'s habits?`)) return;
-  h.people[habitPerson].splice(idx, 1);   // history stays in the log; harmless, and pruned in time
-  saveHabits(h); renderHabitList(); renderHabitPeople();
+  h.people[habitPerson].splice(idx, 1);   // history (and its stars) stays in the log
+  habitCommit(h, [], ['people']);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// HABITS — stars, levels, badges, rewards, weekly recap, backup
+//
+// Everything here is derived from the daily log, so there is one source of
+// truth: a star is simply a tick. Per day and habit: 1 star for the first tick,
+// +1 for each extra, and +3 on top when all five prayers are prayed.
+// Lifetime stars drive levels and never go down; spending in the reward shop
+// only reduces the stars available to spend.
+// ═══════════════════════════════════════════════════════════════
+let habitTab = 'today', rewardsUnlocked = false, progressMonth = null;
+
+function dayStars(h, dateStr, person) {
+  const day = h.log[dateStr];
+  if (!day) return 0;
+  let s = 0;
+  const pre = person + '|';
+  for (const k in day) {
+    if (!k.startsWith(pre)) continue;
+    const habit = k.slice(pre.length);
+    const c = habitCountOn(h, dateStr, person, habit);
+    s += c;
+    if (isPrayerHabit(habit) && c >= PRAYER_SLOTS.length) s += 3;
+  }
+  return s;
+}
+const starsOnDay = dayStars;
+function lifetimeStars(h, p) {
+  let s = (h.archive && h.archive[p]) || 0;
+  for (const d in h.log) s += dayStars(h, d, p);
+  return s;
+}
+function spendableStars(h, p) {
+  const spent = (h.shop && h.shop.spent && h.shop.spent[p]) || 0;
+  return Math.max(0, lifetimeStars(h, p) - spent);
+}
+function addDays(dateStr, n) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return toDateStr(new Date(y, m - 1, d + n));
+}
+function weekStars(h, p, monday) {
+  let s = 0;
+  for (let i = 0; i < 7; i++) s += dayStars(h, addDays(monday, i), p);
+  return s;
+}
+
+// Early levels come quickly so a child sees progress in the first weeks; later
+// ones stretch out. Past the last name, every 1000 stars is another level.
+const LEVELS = [[0, 'Beginner'], [25, 'Starter'], [75, 'Explorer'], [150, 'Achiever'], [300, 'Champion'],
+                [500, 'Star'], [800, 'Hero'], [1200, 'Master'], [1800, 'Legend'], [2600, 'Grand Legend']];
+function levelFor(stars) {
+  let i = 0;
+  while (i + 1 < LEVELS.length && stars >= LEVELS[i + 1][0]) i++;
+  if (i === LEVELS.length - 1) {
+    const extra = Math.floor((stars - LEVELS[i][0]) / 1000);
+    const from = LEVELS[i][0] + extra * 1000;
+    return { n: i + 1 + extra, name: LEVELS[i][1], from, to: from + 1000 };
+  }
+  return { n: i + 1, name: LEVELS[i][1], from: LEVELS[i][0], to: LEVELS[i + 1][0] };
+}
+
+function habitStats(h, p) {
+  const st = { lifetime: lifetimeStars(h, p), prayers: 0, fajr: 0, all5Days: 0,
+               perfectDays: 0, perfectWeeks: 0, totals: {}, bestStreak: 0 };
+  const list = h.people[p], pre = p + '|';
+  const days = Object.keys(h.log).sort();
+  for (const d of days) {
+    const day = h.log[d];
+    for (const k in day) {
+      if (!k.startsWith(pre)) continue;
+      const habit = k.slice(pre.length), c = habitCountOn(h, d, p, habit);
+      st.totals[habit] = (st.totals[habit] || 0) + c;
+      if (isPrayerHabit(habit)) {
+        st.prayers += c;
+        if (day[k] === true || (Array.isArray(day[k]) && day[k].includes('Fajr'))) st.fajr++;
+        if (c >= PRAYER_SLOTS.length) st.all5Days++;
+      }
+    }
+    if (list.length >= 2 && list.every(x => habitDoneOn(h, d, p, x))) st.perfectDays++;
+  }
+  // Perfect weeks: finished Mon–Sun weeks where every habit was done every day.
+  if (list.length && days.length) {
+    const thisWeek = weekKey(new Date());
+    const weeks = new Set(days.map(d => { const [y, m, dd] = d.split('-').map(Number); return weekKey(new Date(y, m - 1, dd)); }));
+    weeks.forEach(wk => {
+      if (wk >= thisWeek) return;
+      let ok = true;
+      for (let i = 0; i < 7 && ok; i++) ok = list.every(x => habitDoneOn(h, addDays(wk, i), p, x));
+      if (ok) st.perfectWeeks++;
+    });
+  }
+  const cur = list.length ? Math.max(...list.map(x => habitStreak(h, p, x))) : 0;
+  h.best = h.best || {};
+  st.bestStreak = Math.max(h.best[p] || 0, cur);
+  h.best[p] = st.bestStreak;
+  return st;
+}
+
+const BADGES = [
+  { id: 'first',     icon: 'ti-seedling',      name: 'First star',     test: s => s.lifetime >= 1 },
+  { id: 'streak7',   icon: 'ti-flame',         name: '7-day streak',   test: s => s.bestStreak >= 7 },
+  { id: 'streak30',  icon: 'ti-flame',         name: '30-day streak',  test: s => s.bestStreak >= 30 },
+  { id: 'streak100', icon: 'ti-flame',         name: '100-day streak', test: s => s.bestStreak >= 100 },
+  { id: 'pday',      icon: 'ti-circle-check',  name: 'Perfect day',    test: s => s.perfectDays >= 1 },
+  { id: 'pweek',     icon: 'ti-calendar-star', name: 'Perfect week',   test: s => s.perfectWeeks >= 1 },
+  { id: 'all5',      icon: 'ti-moon-stars',    name: 'All 5 prayers',  test: s => s.all5Days >= 1,  prayer: true },
+  { id: 'all5x7',    icon: 'ti-moon-stars',    name: 'All 5 × 7 days', test: s => s.all5Days >= 7,  prayer: true },
+  { id: 'fajr10',    icon: 'ti-sunrise',       name: 'Fajr × 10',      test: s => s.fajr >= 10,     prayer: true },
+  { id: 'fajr50',    icon: 'ti-sunrise',       name: 'Fajr × 50',      test: s => s.fajr >= 50,     prayer: true },
+  { id: 'pray100',   icon: 'ti-trophy',        name: '100 prayers',    test: s => s.prayers >= 100, prayer: true },
+  { id: 'pray500',   icon: 'ti-trophy',        name: '500 prayers',    test: s => s.prayers >= 500, prayer: true },
+  { id: 'stars100',  icon: 'ti-star',          name: '100 stars',      test: s => s.lifetime >= 100 },
+  { id: 'stars500',  icon: 'ti-star',          name: '500 stars',      test: s => s.lifetime >= 500 },
+  { id: 'stars1000', icon: 'ti-stars',         name: '1000 stars',     test: s => s.lifetime >= 1000 },
+  { id: 'level5',    icon: 'ti-crown',         name: 'Level 5',        test: s => levelFor(s.lifetime).n >= 5 },
+];
+function badgeList(h, p) {
+  const list = h.people[p];
+  const out = BADGES.filter(b => !b.prayer || list.some(isPrayerHabit));
+  list.filter(x => !isPrayerHabit(x)).forEach(x =>
+    out.push({ id: 'x50:' + x, icon: 'ti-medal', name: x + ' × 50', test: s => (s.totals[x] || 0) >= 50 }));
+  return out;
+}
+// Badges are stored once earned, so they stay even after old days are pruned
+// or a habit is renamed.
+function evaluateBadges(h, p) {
+  const st = habitStats(h, p);
+  h.badges = h.badges || {};
+  h.badges[p] = h.badges[p] || {};
+  const fresh = [];
+  badgeList(h, p).forEach(b => {
+    if (!h.badges[p][b.id] && b.test(st)) { h.badges[p][b.id] = toDateStr(new Date()); fresh.push(b); }
+  });
+  return { st, fresh };
+}
+function allDoneToday(h, p) {
+  const l = h.people[p], t = toDateStr(new Date());
+  return l.length > 0 && l.every(x => habitDoneOn(h, t, p, x));
+}
+
+// Every change to habits goes through here: save, queue the backup, re-render,
+// and celebrate anything worth celebrating (biggest moment wins).
+function habitCommit(h, days = [], metas = []) {
+  const p = habitPerson;
+  const old = loadHabits();
+  const before = p ? { level: levelFor(lifetimeStars(old, p)).n, all: allDoneToday(old, p) } : null;
+  const fresh = p ? evaluateBadges(h, p).fresh : [];
+  saveHabits(h);
+  days.forEach(d => markHabitDirty('day:' + d));
+  metas.forEach(m => markHabitDirty('meta:' + m));
+  markHabitDirty('meta:badges');
+  markHabitDirty('summary');
+  scheduleHabitSync();
+  if (p) renderHabitTab();
+  renderHabitPeople();
+  if (!p) return;
+  const lv = levelFor(lifetimeStars(h, p));
+  if (lv.n > before.level)                    celebrate(`Level ${lv.n}!`, `${p} is now ${lv.name}`);
+  else if (fresh.length)                      celebrate(`New badge: ${fresh[0].name}`, fresh.length > 1 ? `+${fresh.length - 1} more` : p);
+  else if (!before.all && allDoneToday(h, p)) celebrate('All done today!', `Well done, ${p}`);
+}
+
+// ── Tabs ──
+function setHabitTab(tab, silent) {
+  habitTab = tab;
+  document.querySelectorAll('.hb-tab').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  ['today', 'progress', 'rewards'].forEach(t =>
+    document.getElementById('hb-pane-' + t).style.display = t === tab ? '' : 'none');
+  document.getElementById('hb-edit-btn').style.display = tab === 'today' ? '' : 'none';
+  if (tab !== 'today') document.getElementById('hb-modal').classList.remove('editing');
+  if (tab !== 'rewards') rewardsUnlocked = false;
+  if (tab === 'progress') progressMonth = null;
+  if (!silent) renderHabitTab();
+}
+function renderHabitTab() {
+  if (!habitPerson) return;
+  if (habitTab === 'progress') renderProgress();
+  else if (habitTab === 'rewards') renderRewards();
+  else renderHabitList();
+  document.getElementById('hb-starpill').textContent = '⭐ ' + spendableStars(loadHabits(), habitPerson);
+}
+
+// ── Progress ──
+function cellLevel(h, ds, p, habit) {
+  const c = habitCountOn(h, ds, p, habit);
+  if (!c) return '';
+  if (isPrayerHabit(habit)) return c >= 5 ? 'l5' : 'l' + c;
+  return c >= 3 ? 'l4' : c === 2 ? 'l3' : 'l2';
+}
+function shiftProgressMonth(n) {
+  const now = new Date();
+  const m = new Date(progressMonth.getFullYear(), progressMonth.getMonth() + n, 1);
+  if (m > new Date(now.getFullYear(), now.getMonth(), 1)) return;
+  progressMonth = m; renderProgress();
+}
+function renderProgress() {
+  const h = loadHabits(), p = habitPerson;
+  const { st, fresh } = evaluateBadges(h, p);
+  if (fresh.length) { saveHabits(h); markHabitDirty('meta:badges'); scheduleHabitSync(); }
+  const lv = levelFor(st.lifetime);
+  const pct = Math.min(100, Math.round((st.lifetime - lv.from) / (lv.to - lv.from) * 100));
+  const now = new Date(), today = toDateStr(now), wk = weekKey(now), lastWk = addDays(wk, -7);
+  const tw = weekStars(h, p, wk), lw = weekStars(h, p, lastWk), diff = tw - lw;
+  if (!progressMonth) progressMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const y = progressMonth.getFullYear(), mo = progressMonth.getMonth();
+  const daysIn = new Date(y, mo + 1, 0).getDate(), offset = (new Date(y, mo, 1).getDay() + 6) % 7;
+  const isCurrent = y === now.getFullYear() && mo === now.getMonth();
+  const list = h.people[p];
+
+  const months = list.map(habit => {
+    let cells = '<span class="blank"></span>'.repeat(offset);
+    for (let d = 1; d <= daysIn; d++) {
+      const ds = toDateStr(new Date(y, mo, d));
+      cells += `<span class="${cellLevel(h, ds, p, habit)}${ds === today ? ' today' : ''}">${d}</span>`;
+    }
+    return `<div><div class="pg-habit">${esc(habit)}</div><div class="pg-cal">${cells}</div></div>`;
+  }).join('');
+
+  const earned = (h.badges && h.badges[p]) || {};
+  const badges = badgeList(h, p).sort((a, b) => (earned[b.id] ? 1 : 0) - (earned[a.id] ? 1 : 0)).map(b =>
+    `<div class="bdg${earned[b.id] ? '' : ' locked'}"><i class="ti ${earned[b.id] ? b.icon : 'ti-lock'}"></i>${esc(b.name)}</div>`).join('');
+
+  document.getElementById('hb-pane-progress').innerHTML = `
+    <div class="pg-stats">
+      <div class="pg-stat"><div class="pg-lbl">Lifetime stars</div><div class="pg-val" style="color:var(--amber)">⭐ ${st.lifetime}</div></div>
+      <div class="pg-stat"><div class="pg-lbl">Level ${lv.n} · ${lv.name}</div>
+        <div class="pg-bar"><div style="width:${pct}%"></div></div>
+        <div class="pg-lbl" style="margin-top:6px">${lv.to - st.lifetime} ⭐ to level ${lv.n + 1}</div></div>
+      <div class="pg-stat"><div class="pg-lbl">This week</div><div class="pg-val">${tw} <small>⭐</small>
+        ${diff > 0 ? `<span class="pg-up">▲ ${diff}</span>` : diff < 0 ? `<span class="pg-down">▼ ${-diff}</span>` : ''}</div>
+        <div class="pg-lbl">Last week ${lw} ⭐ · best streak ${st.bestStreak} d</div></div>
+    </div>
+    <div class="pg-head">
+      <button class="ibtn" onclick="shiftProgressMonth(-1)" aria-label="Previous month"><i class="ti ti-chevron-left"></i></button>
+      <span style="flex:1;text-align:center">${progressMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</span>
+      <button class="ibtn" onclick="shiftProgressMonth(1)" aria-label="Next month" ${isCurrent ? 'style="visibility:hidden"' : ''}><i class="ti ti-chevron-right"></i></button>
+    </div>
+    ${list.length ? `<div class="pg-months">${months}</div>
+      <div class="pg-legend">Less <span style="background:var(--surface)"></span><span style="background:rgba(63,185,80,0.35)"></span>
+        <span style="background:rgba(63,185,80,0.55)"></span><span style="background:rgba(63,185,80,0.75)"></span>
+        <span style="background:var(--green)"></span> More · <span style="background:var(--amber)"></span> all 5 prayers</div>`
+      : '<div class="loading-text">Add habits to see progress.</div>'}
+    <div class="pg-head"><span style="flex:1">Badges · ${Object.keys(earned).length} earned</span>
+      <button class="ibtn" onclick="openRecap()"><i class="ti ti-calendar-week"></i> Week recap</button></div>
+    <div class="bdg-grid">${badges}</div>`;
+}
+
+// ── Rewards ──
+const DEFAULT_REWARDS = [
+  { id: 'r1', name: 'Ice cream', cost: 50 },
+  { id: 'r2', name: 'Choose Friday dinner', cost: 100 },
+  { id: 'r3', name: 'PuuhaPark trip', cost: 300 },
+];
+function shopOf(h) {
+  h.shop = h.shop || {};
+  if (!Array.isArray(h.shop.rewards)) h.shop.rewards = JSON.parse(JSON.stringify(DEFAULT_REWARDS));
+  h.shop.spent = h.shop.spent || {};
+  h.shop.history = h.shop.history || [];
+  return h.shop;
+}
+function renderRewards() {
+  const h = loadHabits(), p = habitPerson, shop = shopOf(h), have = spendableStars(h, p);
+  const rows = shop.rewards.map(r => {
+    const can = have >= r.cost;
+    return `<div class="rw-row">
+      <div class="rw-name">${esc(r.name)}</div>
+      <div class="rw-cost">${r.cost} ⭐</div>
+      ${rewardsUnlocked
+        ? `<button class="rw-del" onclick="removeReward('${r.id}')" aria-label="Remove ${esc(r.name)}"><i class="ti ti-trash"></i></button>`
+        : `<button class="rw-btn${can ? '' : ' need'}" onclick="redeemReward('${r.id}')">${can ? 'Redeem' : `Need ${r.cost - have} more`}</button>`}
+    </div>`;
+  }).join('') || '<div class="loading-text" style="padding:12px 0">No rewards yet.</div>';
+  const hist = shop.history.map((x, i) => ({ ...x, i })).filter(x => x.p === p).slice(0, 8).map(x =>
+    `<div class="rw-hist"><i class="ti ti-gift"></i><span style="flex:1">${esc(x.name)} · ${x.cost} ⭐ ·
+      ${new Date(x.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span>
+      ${rewardsUnlocked ? `<button class="rw-del" style="font-size:14px;width:auto" onclick="refundReward(${x.i})">Undo</button>` : ''}</div>`).join('');
+
+  document.getElementById('hb-pane-rewards').innerHTML = `
+    <div class="pg-stats" style="grid-template-columns:1fr auto">
+      <div class="pg-stat"><div class="pg-lbl">Stars to spend</div><div class="pg-val" style="color:var(--amber)">⭐ ${have}</div></div>
+      <button class="ibtn" style="align-self:center;min-height:46px;padding:0 16px" onclick="${rewardsUnlocked ? 'lockRewards()' : 'unlockRewards()'}">
+        <i class="ti ${rewardsUnlocked ? 'ti-lock' : 'ti-pencil'}"></i> ${rewardsUnlocked ? 'Done' : 'Edit rewards'}</button>
+    </div>
+    ${rows}
+    ${rewardsUnlocked ? `
+      <div class="rw-add">
+        <input class="s-inp ev-in" id="rw-name" placeholder="New reward" maxlength="40" style="flex:1">
+        <input class="s-inp ev-in" id="rw-cost" type="number" inputmode="numeric" min="1" max="10000" placeholder="⭐" style="width:110px">
+        <button class="s-save-btn" style="flex:0 0 auto;width:auto;padding:0 18px;margin:0" onclick="addReward()">Add</button>
+      </div>
+      <button class="ibtn" style="margin-top:10px;min-height:44px" onclick="changePin()"><i class="ti ti-key"></i> Change parent PIN</button>` : ''}
+    ${hist ? `<div class="pg-head">Redeemed</div>${hist}` : ''}`;
+}
+async function unlockRewards() {
+  if (await requirePin('Enter the parent PIN to edit rewards.')) { rewardsUnlocked = true; renderRewards(); }
+}
+function lockRewards() { rewardsUnlocked = false; renderRewards(); }
+async function redeemReward(id) {
+  let h = loadHabits();
+  const r = shopOf(h).rewards.find(x => x.id === id), p = habitPerson;
+  if (!r) return;
+  const have = spendableStars(h, p);
+  if (have < r.cost) { celebrate(`${r.cost - have} more ⭐ to go`, `Keep going, ${p}!`, true); return; }
+  if (!(await requirePin(`Redeem “${r.name}” for ${r.cost} ⭐?`))) return;
+  h = loadHabits();
+  const shop = shopOf(h);
+  if (spendableStars(h, p) < r.cost) return;
+  shop.spent[p] = (shop.spent[p] || 0) + r.cost;
+  shop.history.unshift({ p, name: r.name, cost: r.cost, date: new Date().toISOString() });
+  shop.history = shop.history.slice(0, 30);
+  habitCommit(h, [], ['shop']);
+  celebrate(`🎁 ${r.name}`, `${p} spent ${r.cost} ⭐`);
+}
+function refundReward(i) {
+  if (!rewardsUnlocked) return;
+  const h = loadHabits(), shop = shopOf(h), x = shop.history[i];
+  if (!x || !confirm(`Undo “${x.name}” and give ${x.p} back ${x.cost} ⭐?`)) return;
+  shop.spent[x.p] = Math.max(0, (shop.spent[x.p] || 0) - x.cost);
+  shop.history.splice(i, 1);
+  habitCommit(h, [], ['shop']);
+}
+function addReward() {
+  const name = document.getElementById('rw-name').value.trim().slice(0, 40);
+  const cost = Math.round(Number(document.getElementById('rw-cost').value));
+  if (!name || !(cost >= 1 && cost <= 10000)) { document.getElementById(name ? 'rw-cost' : 'rw-name').focus(); return; }
+  const h = loadHabits(), shop = shopOf(h);
+  shop.rewards.push({ id: 'r' + Date.now().toString(36), name, cost });
+  shop.rewards.sort((a, b) => a.cost - b.cost);
+  habitCommit(h, [], ['shop']);
+}
+function removeReward(id) {
+  const h = loadHabits(), shop = shopOf(h), r = shop.rewards.find(x => x.id === id);
+  if (!r || !confirm(`Remove the reward “${r.name}”?`)) return;
+  shop.rewards = shop.rewards.filter(x => x.id !== id);
+  habitCommit(h, [], ['shop']);
+}
+
+// ── Parent PIN ──
+// Only stops a child redeeming on their own — it isn't security, so a hash in
+// local storage is plenty. Set on first use; nothing is saved until the new PIN
+// has been entered twice, so cancelling never leaves the shop without one.
+let pinResolve = null, pinMode = null, pinFirst = null;
+async function hashPin(pin) {
+  try {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('hd-pin:' + pin));
+    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  } catch (_) { return 'plain:' + pin; }
+}
+function showPin(title, hint) {
+  document.getElementById('pin-title').textContent = title;
+  document.getElementById('pin-hint').textContent = hint || '';
+  document.getElementById('pin-err').textContent = '';
+  const inp = document.getElementById('pin-input');
+  inp.value = '';
+  document.getElementById('pin-overlay').style.display = 'flex';
+  setTimeout(() => inp.focus(), 50);
+}
+function requirePin(message) {
+  return new Promise(res => {
+    if (pinResolve) pinResolve(false);
+    pinResolve = res; pinFirst = null;
+    if (shopOf(loadHabits()).pinHash) { pinMode = 'check'; showPin('Parent PIN', message); }
+    else { pinMode = 'set1'; showPin('Set a parent PIN', 'Choose 4–8 digits. It’s needed to redeem and edit rewards.'); }
+  });
+}
+function changePin() {
+  return new Promise(res => {
+    if (pinResolve) pinResolve(false);
+    pinResolve = res; pinFirst = null; pinMode = 'set1';
+    showPin('New parent PIN', 'Choose 4–8 digits.');
+  });
+}
+async function pinSubmit() {
+  const inp = document.getElementById('pin-input'), err = document.getElementById('pin-err');
+  const v = inp.value.trim();
+  if (!/^\d{4,8}$/.test(v)) { err.textContent = 'Use 4–8 digits'; return; }
+  if (pinMode === 'check') {
+    if (await hashPin(v) === shopOf(loadHabits()).pinHash) return pinDone(true);
+    err.textContent = 'Wrong PIN'; inp.value = ''; return;
+  }
+  if (pinMode === 'set1') {
+    pinFirst = v; pinMode = 'set2';
+    document.getElementById('pin-title').textContent = 'Repeat the PIN';
+    err.textContent = ''; inp.value = ''; return;
+  }
+  if (pinMode === 'set2') {
+    if (v !== pinFirst) {
+      pinMode = 'set1'; pinFirst = null; inp.value = '';
+      document.getElementById('pin-title').textContent = 'Set a parent PIN';
+      err.textContent = 'The PINs didn’t match — try again'; return;
+    }
+    const h = loadHabits();
+    shopOf(h).pinHash = await hashPin(v);
+    saveHabits(h); markHabitDirty('meta:shop'); scheduleHabitSync();
+    return pinDone(true);
+  }
+}
+function pinCancel() { pinDone(false); }
+function pinDone(ok) {
+  document.getElementById('pin-overlay').style.display = 'none';
+  const r = pinResolve; pinResolve = null; pinMode = null; pinFirst = null;
+  if (r) r(ok);
+}
+
+// ── Sunday recap ──
+function openRecap() {
+  const h = loadHabits(), now = new Date(), wk = weekKey(now), lastWk = addDays(wk, -7);
+  const people = HABIT_PEOPLE.filter(p => h.people[p].length || weekStars(h, p, wk));
+  const cards = people.map(p => {
+    const tw = weekStars(h, p, wk), lw = weekStars(h, p, lastWk), diff = tw - lw;
+    const lv = levelFor(lifetimeStars(h, p));
+    let best = null;
+    h.people[p].forEach(x => {
+      let n = 0;
+      for (let i = 0; i < 7; i++) if (habitDoneOn(h, addDays(wk, i), p, x)) n++;
+      if (!best || n > best.n) best = { x, n };
+    });
+    const earned = (h.badges && h.badges[p]) || {};
+    const newBadges = badgeList(h, p).filter(b => earned[b.id] && earned[b.id] >= wk).map(b => b.name);
+    const streak = h.people[p].length ? Math.max(...h.people[p].map(x => habitStreak(h, p, x))) : 0;
+    return `<div class="recap-card">
+      <div class="recap-name">${esc(p)}</div>
+      <div class="recap-big">${tw} ⭐</div>
+      <div class="recap-line">${diff > 0 ? `▲ ${diff} more than last week 🎉` : diff < 0 ? `${lw} ⭐ last week` : 'Same as last week'}</div>
+      <div class="recap-line">Level ${lv.n} · ${lv.name}${streak ? ` · 🔥 ${streak} days` : ''}</div>
+      ${best && best.n ? `<div class="recap-line">Best: ${esc(best.x)} (${best.n}/7 days)</div>` : ''}
+      ${newBadges.length ? `<div class="recap-line">🏅 ${newBadges.map(esc).join(', ')}</div>` : ''}
+    </div>`;
+  }).join('') || '<div class="loading-text">No habits yet.</div>';
+  const fmt = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); };
+  document.getElementById('recap-title').textContent = `Week recap · ${fmt(wk)} – ${fmt(addDays(wk, 6))}`;
+  document.getElementById('recap-body').innerHTML = cards;
+  document.getElementById('recap-overlay').style.display = 'flex';
+}
+function closeRecap() { document.getElementById('recap-overlay').style.display = 'none'; }
+// Shown once per week on Sunday evening, as a talking point for the family.
+function maybeAutoRecap() {
+  const now = new Date();
+  if (now.getDay() !== 0 || now.getHours() < 18 || nightActive) return;
+  const wk = weekKey(now);
+  if (localStorage.getItem('hd_recap_shown') === wk) return;
+  const h = loadHabits();
+  if (!HABIT_PEOPLE.some(p => h.people[p].length)) return;
+  if (document.getElementById('hb-overlay').style.display === 'flex') return;
+  localStorage.setItem('hd_recap_shown', wk);
+  openRecap();
+}
+
+// ── Celebrations ──
+function celebrate(title, sub, quiet) {
+  const t = document.getElementById('hb-toast');
+  t.innerHTML = esc(title) + (sub ? `<small>${esc(sub)}</small>` : '');
+  t.classList.add('show');
+  clearTimeout(celebrate._t);
+  celebrate._t = setTimeout(() => t.classList.remove('show'), quiet ? 1800 : 2800);
+  if (!quiet) confettiBurst();
+}
+function confettiBurst() {
+  if (document.hidden) return;
+  const c = document.getElementById('confetti'), ctx = c.getContext('2d');
+  c.width = innerWidth; c.height = innerHeight; c.style.display = 'block';
+  const colors = ['#f0b429', '#3fb950', '#58a6ff', '#f78166', '#d2a8ff'];
+  const parts = Array.from({ length: 140 }, () => ({
+    x: c.width / 2 + (Math.random() - 0.5) * 240, y: c.height * 0.42,
+    vx: (Math.random() - 0.5) * 16, vy: -Math.random() * 15 - 4,
+    r: 6 + Math.random() * 6, col: colors[Math.floor(Math.random() * colors.length)], a: Math.random() * 6 }));
+  const t0 = performance.now();
+  (function step(t) {
+    ctx.clearRect(0, 0, c.width, c.height);
+    parts.forEach(q => {
+      q.vy += 0.35; q.x += q.vx; q.y += q.vy; q.a += 0.2;
+      ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.a);
+      ctx.fillStyle = q.col; ctx.fillRect(-q.r / 2, -q.r / 4, q.r, q.r / 2); ctx.restore();
+    });
+    if (t - t0 < 2600 && !document.hidden) requestAnimationFrame(step);
+    else { ctx.clearRect(0, 0, c.width, c.height); c.style.display = 'none'; }
+  })(t0);
+}
+
+// ── Backup to the family Google Sheet (via the calendar bridge, v10+) ──
+// Changes are queued as dirty keys in localStorage, so ticks made while offline
+// are uploaded later. A device that has never backed up first merges whatever
+// the Sheet already holds — a fresh tablet restores instead of overwriting.
+const HABIT_DIRTY_KEY = 'hd_habits_dirty';
+let habitSyncTimer = null, habitSyncBusy = false, habitSyncReady = false, habitSyncRetryAt = 0, habitSyncError = '';
+function habitDirty() {
+  try { return new Set(JSON.parse(localStorage.getItem(HABIT_DIRTY_KEY) || '[]')); } catch (_) { return new Set(); }
+}
+function setHabitDirty(s) { try { localStorage.setItem(HABIT_DIRTY_KEY, JSON.stringify([...s])); } catch (_) {} }
+function markHabitDirty(k) { const s = habitDirty(); s.add(k); setHabitDirty(s); }
+function markAllHabitsDirty(h) {
+  const s = habitDirty();
+  Object.keys(h.log).forEach(d => s.add('day:' + d));
+  ['meta:people', 'meta:badges', 'meta:shop', 'meta:archive', 'summary'].forEach(k => s.add(k));
+  setHabitDirty(s);
+}
+function scheduleHabitSync(delay = 4000) {
+  clearTimeout(habitSyncTimer);
+  habitSyncTimer = setTimeout(flushHabitSync, delay);
+}
+function habitSummary(h) {
+  const wk = weekKey(new Date()), lw = addDays(wk, -7);
+  return { people: HABIT_PEOPLE.map(p => {
+    const life = lifetimeStars(h, p), lv = levelFor(life);
+    return { name: p, level: `${lv.n} · ${lv.name}`, lifetime: life, spendable: spendableStars(h, p),
+             week: weekStars(h, p, wk), lastWeek: weekStars(h, p, lw),
+             bestStreak: (h.best && h.best[p]) || 0, badges: Object.keys((h.badges && h.badges[p]) || {}).length };
+  }) };
+}
+function habitBackupValue(h, key) {
+  if (key.startsWith('day:')) return h.log[key.slice(4)] || {};
+  if (key === 'meta:people')  return h.people;
+  if (key === 'meta:badges')  return { badges: h.badges || {}, best: h.best || {} };
+  if (key === 'meta:shop')    return h.shop || {};
+  if (key === 'meta:archive') return h.archive || {};
+  if (key === 'summary')      return habitSummary(h);
+  return null;
+}
+async function flushHabitSync() {
+  if (!cfg.scriptUrl || habitSyncBusy || !habitSyncReady || Date.now() < habitSyncRetryAt) return;
+  if (!habitDirty().size) return;
+  habitSyncBusy = true;
+  try {
+    for (const key of habitDirty()) {
+      const value = JSON.stringify(habitBackupValue(loadHabits(), key));
+      if (value === 'null') { const s = habitDirty(); s.delete(key); setHabitDirty(s); continue; }
+      await bridgeCall('habits_put', { key, value });
+      // Only clear it if nothing changed while the upload was in flight.
+      if (JSON.stringify(habitBackupValue(loadHabits(), key)) === value) {
+        const s = habitDirty(); s.delete(key); setHabitDirty(s);
+      }
+    }
+    localStorage.setItem('hd_habits_synced', String(Date.now()));
+    habitSyncError = '';
+  } catch (e) {
+    habitSyncError = e.message;
+    habitSyncRetryAt = Date.now() + 10 * 60000;
+    console.warn('[habits] backup failed:', e.message);
+  } finally {
+    habitSyncBusy = false;
+    updateHabitBackupStatus();
+    if (habitSyncError === '' && habitDirty().size) scheduleHabitSync(1000);
+  }
+}
+async function restoreHabitsFromBackup() {
+  const r = await bridgeCall('habits_get');
+  const rows = r.rows || {};
+  if (!Object.keys(rows).length) return false;
+  const local = loadHabits();
+  const hadLocal = !!localStorage.getItem('hd_habits');
+  const parse = k => { try { return rows[k] ? JSON.parse(rows[k]) : null; } catch (_) { return null; } };
+  const out = {
+    people:  parse('meta:people') || local.people,
+    archive: parse('meta:archive') || local.archive || {},
+    shop:    parse('meta:shop') || local.shop,
+    log: {}, badges: {}, best: {},
+  };
+  Object.keys(rows).filter(k => k.startsWith('day:')).forEach(k => { out.log[k.slice(4)] = parse(k) || {}; });
+  if (hadLocal) Object.entries(local.log).forEach(([d, day]) => { out.log[d] = { ...(out.log[d] || {}), ...day }; });
+  const b = parse('meta:badges') || {};
+  HABIT_PEOPLE.forEach(p => {
+    out.badges[p] = { ...((b.badges || {})[p] || {}), ...((local.badges || {})[p] || {}) };
+    out.best[p] = Math.max(((b.best || {})[p]) || 0, ((local.best || {})[p]) || 0);
+  });
+  if (hadLocal && local.shop && out.shop && local.shop !== out.shop) {
+    out.shop.spent = out.shop.spent || {};
+    Object.entries(local.shop.spent || {}).forEach(([p, n]) => { out.shop.spent[p] = Math.max(out.shop.spent[p] || 0, n); });
+  }
+  saveHabits(out);
+  return true;
+}
+async function initHabitSync() {
+  if (!cfg.scriptUrl) return;
+  if (localStorage.getItem('hd_habits_synced')) { habitSyncReady = true; scheduleHabitSync(8000); return; }
+  try {
+    await restoreHabitsFromBackup();
+    habitSyncReady = true;
+    markAllHabitsDirty(loadHabits());
+    renderHabitPeople();
+    scheduleHabitSync(2000);
+  } catch (e) {
+    // Bridge too old, not yet authorised, or offline. Don't upload anything
+    // until we've seen what the backup holds — try again in a while.
+    habitSyncError = e.message;
+    habitSyncRetryAt = Date.now() + 10 * 60000;
+  }
+  updateHabitBackupStatus();
+}
+function habitMinuteTick() {
+  maybeAutoRecap();
+  if (!cfg.scriptUrl || Date.now() < habitSyncRetryAt) return;
+  if (!habitSyncReady) initHabitSync();
+  else if (habitDirty().size) flushHabitSync();
+}
+async function backupHabitsNow() {
+  habitSyncRetryAt = 0;
+  if (!habitSyncReady) await initHabitSync();
+  else { markAllHabitsDirty(loadHabits()); await flushHabitSync(); }
+  updateHabitBackupStatus();
+}
+async function restoreHabitsNow() {
+  if (!cfg.scriptUrl) return;
+  if (!confirm('Merge habits, stars and rewards from the Google Sheet backup into this tablet?')) return;
+  try {
+    const found = await restoreHabitsFromBackup();
+    habitSyncReady = true;
+    markAllHabitsDirty(loadHabits());
+    renderHabitPeople();
+    habitSyncError = found ? '' : 'The backup is empty';
+    scheduleHabitSync(1000);
+  } catch (e) { habitSyncError = e.message; }
+  updateHabitBackupStatus();
+}
+function updateHabitBackupStatus() {
+  const el = document.getElementById('s-habits-backup');
+  if (!el) return;
+  if (!cfg.scriptUrl) { el.textContent = 'Needs the calendar bridge URL above.'; return; }
+  const last = Number(localStorage.getItem('hd_habits_synced') || 0);
+  const pending = habitDirty().size;
+  el.innerHTML = (last ? `Last backup ${new Date(last).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : 'Not backed up yet')
+    + (pending ? ` · ${pending} change${pending > 1 ? 's' : ''} waiting` : '')
+    + (habitSyncError ? `<br><span style="color:var(--amber)">${esc(habitSyncError)}</span>` : '');
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -3940,6 +4753,7 @@ document.addEventListener('DOMContentLoaded', () => {
   watchForAudioUpdates();
   loadSurahMeta();   // so the mini-player can name a surah without the list ever being opened
   renderHabitPeople();
+  initHabitSync();
   loadAdhanPrefs();
 
   // Restore audio unlock state from previous session
