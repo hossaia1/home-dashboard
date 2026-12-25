@@ -1002,7 +1002,7 @@
     <div class="s-sec">
       <div class="s-lbl">Night mode (burn-in protection)</div>
       <div class="s-tgg" style="margin-bottom:6px">
-        <button class="s-opt on" id="s-night-auto" onclick="setNightMode('auto')">Auto (after Isha)</button>
+        <button class="s-opt on" id="s-night-auto" onclick="setNightMode('auto')">Auto (23:00, or after Isha)</button>
         <button class="s-opt" id="s-night-manual" onclick="setNightMode('manual')">Manual only</button>
       </div>
       <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
@@ -1010,7 +1010,7 @@
         <input class="s-inp" id="s-night-delay" type="number" min="0" max="120" step="1"
                style="flex:0 0 76px;text-align:center">
       </div>
-      <div class="s-hint" style="margin-top:6px">Stays dark until Fajr. Tap anywhere to wake it; it dims again on its own after the delay above, so it can't be left bright overnight by accident.</div>
+      <div class="s-hint" style="margin-top:6px">Starts at 23:00 — or after Isha plus the delay, if Isha is later than that. Stays dark until Fajr. Tap anywhere to wake it; it dims again on its own after the delay above, so it can't be left bright overnight by accident.</div>
     </div>
     <div class="s-sec">
       <div class="s-lbl">Adhan</div>
@@ -2216,11 +2216,14 @@ function getPrayerStates() {
   const now = Date.now();
   const entries = PRAYER_DISPLAY
     .filter(p => effectiveTime(p.key))
-    .map(p => ({
-      key: p.key, label: effectiveLabel(p.key, p.label), shuruq: p.shuruq,
-      timeStr: effectiveTime(p.key),
-      ms: parseHHMM(effectiveTime(p.key)).getTime()
-    }))
+    .map(p => {
+      let ms = parseHHMM(effectiveTime(p.key)).getTime();
+      // Isha always closes its own day: a past-midnight summer Isha ("00:52")
+      // is the end of this date's row, never the start of it.
+      if (p.key === 'Isha' && new Date(ms).getHours() < 12) ms += 86400000;
+      return { key: p.key, label: effectiveLabel(p.key, p.label), shuruq: p.shuruq,
+               timeStr: effectiveTime(p.key), ms };
+    })
     .sort((a, b) => a.ms - b.ms);
 
   if (!entries.length) return { entries: [], activeIdx: -1, next: null };
@@ -2231,8 +2234,9 @@ function getPrayerStates() {
     const end   = (i + 1 < entries.length) ? entries[i + 1].ms : Infinity;
     if (now >= start && now < end) { activeIdx = i; break; }
   }
-  // Before the day's first entry we are still inside yesterday's Isha window.
-  if (activeIdx === -1) activeIdx = entries.length - 1;
+  // Before the day's first entry (after midnight, before Fajr) yesterday's Isha
+  // is over and today's day is shown: nothing is NOW, everything is upcoming,
+  // and Fajr is next. (activeIdx stays -1.)
 
   entries.forEach((e, i) => {
     if (i < activeIdx)      e.state = 'past';
@@ -2247,7 +2251,8 @@ function getPrayerStates() {
     ? next.ms + 86400000     // tomorrow's Fajr
     : next.ms;
 
-  return { entries, activeIdx, next, nextMs, activeStartMs: entries[activeIdx].ms };
+  return { entries, activeIdx, next, nextMs,
+           activeStartMs: activeIdx >= 0 ? entries[activeIdx].ms : null };
 }
 
 function getNextPrayer() {
@@ -2876,15 +2881,24 @@ function toggleNightManual() {
   else { nightWokeAt = 0; activateNight(); }
 }
 
+// In winter Isha falls around 18:00, far too early to black the screen while
+// the family is still up. Night mode therefore never starts before this time —
+// unless Isha (the day's last prayer) is later still, as in summer.
+const NIGHT_EARLIEST = '23:00';
+
 /**
- * Is the clock inside the nightly dim window — from Isha plus the configured
- * delay, until Fajr?
+ * Is the clock inside the nightly dim window — from 23:00 or Isha plus the
+ * configured delay, whichever is later, until Fajr?
  */
 function nightWindowActive() {
   if (!prayerTimes.Isha || !prayerTimes.Fajr) return false;
   const delay = (cfg.nightDelayMin || 5) * 60000;
   const now   = Date.now();
-  let start = parseHHMM(prayerTimes.Isha).getTime() + delay;
+  const isha  = parseHHMM(prayerTimes.Isha);
+  let start = isha.getTime() + delay;
+  // An evening Isha gets the 23:00 floor; a past-midnight summer Isha already
+  // runs later than that and keeps its own time (handled below).
+  if (isha.getHours() >= 12) start = Math.max(start, parseHHMM(NIGHT_EARLIEST).getTime());
   let end   = parseHHMM(prayerTimes.Fajr).getTime();
   if (end <= start) end += 86400000;          // Fajr belongs to the next morning
   if (now >= start && now < end) return true;
@@ -4372,7 +4386,7 @@ function renderRewards() {
       <div class="rw-cost">${r.cost} ⭐</div>
       ${rewardsUnlocked
         ? `<button class="rw-del" onclick="removeReward('${r.id}')" aria-label="Remove ${esc(r.name)}"><i class="ti ti-trash"></i></button>`
-        : `<button class="rw-btn${can ? '' : ' need'}" onclick="redeemReward('${r.id}')">${can ? 'Redeem' : `Need ${r.cost - have} more`}</button>`}
+        : `<button class="rw-btn${can ? '' : ' need'}" onclick="redeemReward('${r.id}')">${!can ? `Need ${r.cost - have} more` : redeemArmed === r.id ? 'Tap again ✓' : 'Redeem'}</button>`}
     </div>`;
   }).join('') || '<div class="loading-text" style="padding:12px 0">No rewards yet.</div>';
   const hist = shop.history.map((x, i) => ({ ...x, i })).filter(x => x.p === p).slice(0, 8).map(x =>
@@ -4400,13 +4414,23 @@ async function unlockRewards() {
   if (await requirePin('Enter the parent PIN to edit rewards.')) { rewardsUnlocked = true; renderRewards(); }
 }
 function lockRewards() { rewardsUnlocked = false; renderRewards(); }
+// Redeeming needs no parent PIN — the children spend their own stars. A second
+// tap within a few seconds confirms, so a stray touch doesn't spend anything;
+// a parent can still undo from Edit rewards (PIN-protected).
+let redeemArmed = null, redeemArmTimer = null;
 async function redeemReward(id) {
   let h = loadHabits();
   const r = shopOf(h).rewards.find(x => x.id === id), p = habitPerson;
   if (!r) return;
   const have = spendableStars(h, p);
   if (have < r.cost) { celebrate(`${r.cost - have} more ⭐ to go`, `Keep going, ${p}!`, true); return; }
-  if (!(await requirePin(`Redeem “${r.name}” for ${r.cost} ⭐?`))) return;
+  if (redeemArmed !== id) {
+    redeemArmed = id; renderRewards();
+    clearTimeout(redeemArmTimer);
+    redeemArmTimer = setTimeout(() => { redeemArmed = null; renderRewards(); }, 4000);
+    return;
+  }
+  clearTimeout(redeemArmTimer); redeemArmed = null;
   h = loadHabits();
   const shop = shopOf(h);
   if (spendableStars(h, p) < r.cost) return;
@@ -4465,7 +4489,7 @@ function requirePin(message) {
     if (pinResolve) pinResolve(false);
     pinResolve = res; pinFirst = null;
     if (shopOf(loadHabits()).pinHash) { pinMode = 'check'; showPin('Parent PIN', message); }
-    else { pinMode = 'set1'; showPin('Set a parent PIN', 'Choose 4–8 digits. It’s needed to redeem and edit rewards.'); }
+    else { pinMode = 'set1'; showPin('Set a parent PIN', 'Choose 4–8 digits. It’s needed to edit rewards and undo redemptions.'); }
   });
 }
 function changePin() {
