@@ -258,7 +258,12 @@
     .hijri-date { font-size: calc(24px * var(--ui-scale, 1)); color: var(--text-3); margin-top: 8px; }
 
     /* ── Prayer strip ── */
-    .prayer-card { justify-content: center; }
+    .prayer-card { justify-content: center; position: relative; }
+    /* Masjidbox's terms: attribution + "Report an error" beside the times. Kept
+       out of the flow (absolute) so it can't push the strip out of its row. */
+    .mbx-attr { position: absolute; right: 14px; bottom: 6px; font-size: calc(11px * var(--ui-scale, 1));
+                color: var(--text-5); white-space: nowrap; }
+    .mbx-attr a { color: var(--text-4); text-decoration: underline; }
     /* This card is the tightest on the board: the standard 44px header button
        plus a 10px margin left the columns 5px short and they clipped. The month
        button is a rarely-used secondary control, so it gets a smaller target. */
@@ -881,6 +886,7 @@
       <div class="prayer-list" id="prayer-list">
         <div class="loading-text" style="padding:8px 0">Loading prayer times…</div>
       </div>
+      <div class="mbx-attr" id="mbx-attr"></div>
     </div>
 
     <!-- WEATHER -->
@@ -1019,6 +1025,13 @@
       </button>
       <div class="s-hint" style="margin-top:6px">Plays a preview. Tap the Adhan on/off button on the dashboard to toggle.</div>
       <div class="s-hint" style="margin-top:6px">Own recording? Put <code>adhan.mp3</code> next to <code>index.html</code> — it overrides the online one. Add <code>adhan-fajr.mp3</code> for the Fajr call. Replacing either file is picked up on the next reload; it is cached so the adhan still plays with no internet.</div>
+    </div>
+    <div class="s-sec">
+      <div class="s-lbl">Masjidbox key (prayer times from the masjid)</div>
+      <input class="s-inp" id="s-mbx-key" placeholder="mbx_pk_live_…" autocomplete="off">
+      <div class="s-lbl" style="margin-top:6px">Masjid id</div>
+      <input class="s-inp" id="s-mbx-masjid" placeholder="msj_…">
+      <div class="s-hint" style="margin-top:4px">Publishable key from hub.masjidbox.com, with <code>https://hossaia1.github.io</code> added as an allowed origin. Stored only on this device.</div>
     </div>
     <div class="s-sec">
       <div class="s-lbl">Calendar bridge URL (recommended)</div>
@@ -1270,6 +1283,9 @@
 // STATE & CONSTANTS
 // ═══════════════════════════════════════════════════════════════
 // Settings (loaded from localStorage)
+// Darul Aman Islamic Center (DAMIC) on Masjidbox.
+const MBX_DEFAULT_MASJID = 'msj_6iu5el47f2';   // found via /v1/masjids/search; matches masjidbox.com/prayer-times/damic
+
 let cfg = {
   location: 'Helsinki, Finland',
   lat: 60.1699,
@@ -1463,6 +1479,8 @@ function loadSettings() {
   cfg.icalUrl      = localStorage.getItem('hd_ical_url')      || '';
   cfg.uiScale      = parseFloat(localStorage.getItem('hd_ui_scale') || '1');
   cfg.scriptUrl    = localStorage.getItem('hd_script_url')    || '';
+  cfg.mbxKey       = localStorage.getItem('hd_mbx_key')       || '';
+  cfg.mbxMasjid    = localStorage.getItem('hd_mbx_masjid')    || MBX_DEFAULT_MASJID;
   cfg.theme        = localStorage.getItem('hd_theme')         || 'dark';
   // Jumu'ah is read from the masjid's page by default rather than hardcoded —
   // it's set by them and can change without notice. A manual override stays
@@ -1684,6 +1702,8 @@ function applySettingsUI() {
   document.getElementById('s-method').value   = String(cfg.prayerMethod);
   document.getElementById('s-ical').value      = cfg.icalUrl;
   document.getElementById('s-script').value    = cfg.scriptUrl;
+  document.getElementById('s-mbx-key').value   = cfg.mbxKey;
+  document.getElementById('s-mbx-masjid').value = cfg.mbxMasjid;
   document.getElementById('s-jumuah-on').checked = cfg.jumuahEnabled;
   applyJumuahUI();
   document.getElementById('s-night-delay').value = cfg.nightDelayMin;
@@ -1703,6 +1723,12 @@ async function saveSettings() {
   cfg.icalUrl      = document.getElementById('s-ical').value.trim();
   cfg.scriptUrl    = document.getElementById('s-script').value.trim();
   localStorage.setItem('hd_script_url', cfg.scriptUrl);
+  const newKey = document.getElementById('s-mbx-key').value.trim();
+  const newMasjid = document.getElementById('s-mbx-masjid').value.trim() || MBX_DEFAULT_MASJID;
+  if (newKey !== cfg.mbxKey || newMasjid !== cfg.mbxMasjid) localStorage.removeItem('hd_mbx_week');
+  cfg.mbxKey = newKey; cfg.mbxMasjid = newMasjid;
+  localStorage.setItem('hd_mbx_key', cfg.mbxKey);
+  localStorage.setItem('hd_mbx_masjid', cfg.mbxMasjid);
   cfg.jumuahTime    = document.getElementById('s-jumuah').value || '';
   cfg.jumuahEnabled = document.getElementById('s-jumuah-on').checked;
   localStorage.setItem('hd_jumuah_time', cfg.jumuahTime);
@@ -1818,7 +1844,7 @@ function updateClock() {
   // Night mode likewise: derived from the clock, so a frozen tab can't skip it.
   evaluateNightMode();
   // Habits: Sunday recap + backup retries, once a minute.
-  if (M !== habitMinuteTick._m) { habitMinuteTick._m = M; habitMinuteTick(); }
+  if (M !== habitMinuteTick._m) { habitMinuteTick._m = M; habitMinuteTick(); maybeRetryMasjid(); }
 }
 
 function setClockModeUI(m) {
@@ -1973,6 +1999,174 @@ const PRAYER_DISPLAY = [
   { key: 'Isha',    label: 'Isha',               shuruq: false },
 ];
 
+// ═══════════════════════════════════════════════════════════════
+// MASJID TIMES AS THE SOURCE
+//
+// Darul Aman's published times are what the family prays by, and their Isha
+// doesn't follow any calculation method by a fixed offset (+7 min in October,
+// +3 in December), so no fine-tune can track it. When the bridge can read the
+// masjid's page, today's times come from there. The calculation is still made
+// every day and serves two purposes: a fallback when the masjid can't be read,
+// and a sanity check — a masjid time more than MASJID_MAX_DIFF minutes from the
+// calculation, or times out of order, means a misread page, and then the
+// calculated times are used instead. A bad parse can never become the adhan.
+// ═══════════════════════════════════════════════════════════════
+const MASJID_MAX_DIFF = 25;   // minutes
+const MASJID_KEYS = { Fajr: 'Fajr', Shuruq: 'Sunrise', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Isha' };
+let prayerSource = 'calc';        // 'masjid' | 'calc'
+let prayerSourceNote = '';
+let masjidRetryAt = 0;
+
+function normHHMM(t) {
+  const m = /^(\d{1,2}):(\d{2})/.exec(String(t || ''));
+  return m ? pad(+m[1]) + ':' + m[2] : null;
+}
+function hhmmToMin(t) { const [h, m] = t.split(':').map(Number); return h * 60 + m; }
+
+// ── Masjidbox Hub API (official, free; needs a publishable key in Settings) ──
+// Reads a rolling week once and keeps it, so the tablet has the masjid's times
+// for up to seven days without internet. Re-read every 6 hours so a change the
+// masjid publishes reaches the dashboard the same day.
+const MBX_API = 'https://hub.masjidbox.com/v1/masjids/';
+let mbxReportLink = '';
+
+async function fetchMasjidboxWeek() {
+  const ctl = new AbortController();
+  const to = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const res = await fetch(MBX_API + encodeURIComponent(cfg.mbxMasjid) + '/prayer-times/weekly',
+                            { headers: { Authorization: 'Bearer ' + cfg.mbxKey }, cache: 'no-store', signal: ctl.signal });
+    let body = null;
+    try { body = await res.json(); } catch (_) {}
+    if (!res.ok) {
+      const code = body && body.error && (body.error.code || body.error.type) || body && body.code || '';
+      throw new Error(`Masjidbox HTTP ${res.status}${code ? ' ' + code : ''}`);
+    }
+    if (!body || !Array.isArray(body.data)) throw new Error('Masjidbox: unexpected answer');
+    const week = { fetchedAt: Date.now(), masjid: cfg.mbxMasjid, data: body.data,
+                   source: body.source || {}, report: (body.links && body.links.report) || '' };
+    localStorage.setItem('hd_mbx_week', JSON.stringify(week));
+    return week;
+  } finally { clearTimeout(to); }
+}
+
+// Today's row as { date, times: {Fajr, Shuruq, Dhuhr, Asr, Maghrib, Isha}, jumuah, via }
+async function masjidboxDay(today) {
+  let week = null;
+  try { week = JSON.parse(localStorage.getItem('hd_mbx_week') || 'null'); } catch (_) {}
+  if (week && week.masjid !== cfg.mbxMasjid) week = null;
+  const hasToday = w => w && w.data.some(d => d.date === today);
+  if (!hasToday(week) || Date.now() - week.fetchedAt > 6 * 3600000) {
+    try { week = await fetchMasjidboxWeek(); }
+    catch (e) {
+      prayerSourceNote = e.name === 'AbortError' ? 'Masjidbox timed out' : e.message;
+      masjidRetryAt = Date.now() + 30 * 60000;
+      if (!hasToday(week)) return null;      // otherwise carry on with the stored week
+    }
+  }
+  if (!hasToday(week)) { prayerSourceNote = 'Masjidbox has no times for today'; return null; }
+  if (week.source && week.source.type && week.source.type !== 'masjid') {
+    prayerSourceNote = 'Masjidbox only has calculated times for this masjid';
+    return null;
+  }
+  mbxReportLink = week.report || '';
+  renderMbxAttribution();
+  const d = week.data.find(x => x.date === today), p = d.prayers || {};
+  const j = (d.jumuahServices || []).find(x => x && (x.athan || x.iqamah));
+  return {
+    date: today, via: 'masjidbox-api',
+    times: { Fajr: p.fajr && p.fajr.athan, Shuruq: d.sunrise, Dhuhr: p.dhuhr && p.dhuhr.athan,
+             Asr: p.asr && p.asr.athan, Maghrib: p.maghrib && p.maghrib.athan, Isha: p.isha && p.isha.athan },
+    jumuah: j ? { date: today, time: normHHMM(j.athan || j.iqamah) } : null,
+  };
+}
+
+function renderMbxAttribution() {
+  const el = document.getElementById('mbx-attr');
+  if (!el) return;
+  if (!cfg.mbxKey || prayerSource !== 'masjid' || !mbxReportLink) { el.innerHTML = ''; return; }
+  el.innerHTML = `Prayer times provided by <a href="https://masjidbox.com" target="_blank" rel="noopener">Masjidbox</a> · ` +
+                 `<a href="${esc(mbxReportLink)}" target="_blank" rel="noopener">Report an error</a>`;
+}
+
+// Returns { Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha } from the masjid for
+// today, or null (with prayerSourceNote saying why).
+async function masjidTimesToday(ref) {
+  const today = toDateStr(new Date());
+  let day = null;
+  if (cfg.mbxKey) {
+    day = await masjidboxDay(today);
+    if (!day && !cfg.scriptUrl) return null;
+  }
+  if (!day && !cfg.scriptUrl) { prayerSourceNote = ''; return null; }
+  if (!day) {
+    try { day = JSON.parse(localStorage.getItem('hd_masjid_day') || 'null'); } catch (_) {}
+    if (day && day.date !== today) day = null;
+  }
+  if (!day) {
+    try {
+      const ctl = new AbortController();
+      const to = setTimeout(() => ctl.abort(), 20000);
+      const res = await fetch(cfg.scriptUrl + '?action=masjid&_=' + Date.now(), { cache: 'no-store', signal: ctl.signal });
+      clearTimeout(to);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'masjid read failed');
+      if (data.pageDate && data.pageDate !== today) throw new Error('masjid page shows ' + data.pageDate);
+      day = { date: today, times: data.times || {}, jumuah: data.jumuah || null, via: data.via || null };
+      localStorage.setItem('hd_masjid_day', JSON.stringify(day));
+    } catch (e) {
+      prayerSourceNote = (prayerSourceNote ? prayerSourceNote + '; ' : '') + 'masjid page unavailable: ' + (e.name === 'AbortError' ? 'timed out' : e.message);
+      masjidRetryAt = Date.now() + 30 * 60000;
+      return null;
+    }
+  }
+
+  const out = {};
+  for (const [k, key] of Object.entries(MASJID_KEYS)) {
+    const t = normHHMM(day.times[k]);
+    if (t) out[key] = t;
+    else if (key === 'Dhuhr' && ref && ref.Dhuhr) out[key] = normHHMM(ref.Dhuhr);   // Friday pages may omit Dhuhr
+    else { prayerSourceNote = `masjid page is missing ${k}`; return null; }
+  }
+  // Sanity checks against the calculation.
+  const order = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+  for (let i = 1; i < order.length; i++) {
+    if (hhmmToMin(out[order[i]]) <= hhmmToMin(out[order[i - 1]])) {
+      prayerSourceNote = `masjid times out of order (${order[i - 1]} ${out[order[i - 1]]}, ${order[i]} ${out[order[i]]})`;
+      return null;
+    }
+  }
+  if (ref) {
+    for (const k of order) {
+      const r = normHHMM(ref[k]);
+      if (r && Math.abs(hhmmToMin(out[k]) - hhmmToMin(r)) > MASJID_MAX_DIFF) {
+        prayerSourceNote = `masjid ${k} ${out[k]} is too far from the calculated ${r}`;
+        return null;
+      }
+    }
+  }
+
+  // Today's masjid read doubles as the verification, and carries Jumu'ah.
+  const v = loadVerify();
+  v.lastTry = v.lastOk = new Date().toISOString();
+  v.masjid = day.times; v.via = day.via; v.error = null; v.streak = 0; v.worst = 0;
+  v.diffs = {};
+  if (ref) Object.entries(MASJID_KEYS).forEach(([k, key]) => {
+    const r = normHHMM(ref[key]); if (r) v.diffs[k] = hhmmToMin(out[key]) - hhmmToMin(r);
+  });
+  if (day.jumuah && day.jumuah.time) v.jumuah = day.jumuah;
+  saveVerify(v);
+  prayerSourceNote = '';
+  return out;
+}
+
+// Calls masjidTimesToday again later if this morning's read failed.
+function maybeRetryMasjid() {
+  if (prayerSource === 'masjid' || !(cfg.scriptUrl || cfg.mbxKey) || !masjidRetryAt || Date.now() < masjidRetryAt) return;
+  masjidRetryAt = 0;
+  fetchPrayerTimes();
+}
+
 async function fetchPrayerTimes() {
   const now = new Date();
   const dd = pad(now.getDate()), mm = pad(now.getMonth()+1), yyyy = now.getFullYear();
@@ -1981,7 +2175,13 @@ async function fetchPrayerTimes() {
     const res = await fetch(url);
     const json = await res.json();
     if (!json.data || !json.data.timings) throw new Error('unexpected response');
-    prayerTimes = json.data.timings;
+    const calc = json.data.timings;
+    prayerSourceNote = '';
+    const masjid = await masjidTimesToday(calc);
+    prayerTimes = masjid ? Object.assign({}, calc, masjid) : calc;
+    prayerSource = masjid ? 'masjid' : 'calc';
+    renderMbxAttribution();
+    if (!masjid && prayerSourceNote) console.warn('[prayer] using calculated times —', prayerSourceNote);
     savePrayerCache(prayerTimes);
     prayerTimesStale = false;
     const badge = document.querySelector('.stale-badge');
@@ -2049,6 +2249,7 @@ async function maybeVerifyPrayerTimes(force) {
   if (!cfg.scriptUrl) return;                       // needs the bridge
   if (!Object.keys(prayerTimes).length) return;     // nothing to compare yet
   if (prayerTimesStale) return;                     // comparing cached times is meaningless
+  if (prayerSource === 'masjid') return;            // today's times ARE the masjid's
   if (!force && v.lastTry && Date.now() - Date.parse(v.lastTry) < VERIFY_INTERVAL_MS) return;
 
   v.lastTry = new Date().toISOString();
@@ -2110,6 +2311,20 @@ function renderVerifyState() {
   const stale = daysSince(v.lastOk);
   let cls = null, text = '';
 
+  // Showing the masjid's own times: nothing to flag. Showing calculated times
+  // because the masjid couldn't be read or failed a sanity check: say so,
+  // quietly — the times are still close, just not the masjid's exact ones.
+  if (prayerSource === 'masjid') return;
+  if (prayerSourceNote && !(v.streak >= 2)) {
+    const chip = document.createElement('span');
+    chip.className = 'verify-chip soft';
+    chip.textContent = 'calculated';
+    chip.title = 'Using calculated times — ' + prayerSourceNote;
+    chip.onclick = (ev) => { ev.stopPropagation(); showVerifyDetail(); };
+    host.insertBefore(chip, host.lastElementChild);
+    return;
+  }
+
   // A confirmed mismatch outranks anything about verification age.
   if ((v.streak || 0) >= 2) {
     cls = 'verify-chip bad';
@@ -2143,9 +2358,14 @@ function renderVerifyState() {
 function showVerifyDetail() {
   const v = loadVerify();
   const rows = Object.keys(VERIFY_KEYS).map(k => {
-    const mine = prayerTimes[VERIFY_KEYS[k]] || '—';
     const th   = (v.masjid && v.masjid[k]) || '—';
     const d    = v.diffs && v.diffs[k] != null ? v.diffs[k] : null;
+    // When showing the masjid's times, the comparison column is the calculation.
+    let mine = prayerTimes[VERIFY_KEYS[k]] || '—';
+    if (prayerSource === 'masjid' && d !== null && normHHMM(th)) {
+      const t = hhmmToMin(normHHMM(th)) - d;
+      mine = pad(Math.floor(t / 60)) + ':' + pad(t % 60);
+    }
     const off  = d === null ? '' : (d === 0 ? '0' : (d > 0 ? '+' : '') + d + 'm');
     const hot  = d !== null && Math.abs(d) >= VERIFY_TOLERANCE;
     return `<tr${hot ? ' class="vd-hot"' : ''}><td>${k}</td><td>${mine}</td><td>${th}</td><td>${off}</td></tr>`;
@@ -2153,14 +2373,15 @@ function showVerifyDetail() {
 
   document.getElementById('vd-body').innerHTML = `
     <table class="vd-table">
-      <thead><tr><th>Prayer</th><th>Dashboard</th><th>Masjid</th><th>Diff</th></tr></thead>
+      <thead><tr><th>Prayer</th><th>${prayerSource === 'masjid' ? 'Calculated' : 'Dashboard'}</th><th>Masjid</th><th>Diff</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
     <div class="vd-note">
       ${v.lastOk ? 'Last verified ' + new Date(v.lastOk).toLocaleString() : 'Never verified successfully.'}
       ${v.error ? '<br><span style="color:var(--coral)">Last attempt failed: ' + v.error + '</span>' : ''}
-      <br><br>Nothing is changed automatically. If a difference is real and persistent,
-      adjust it yourself in Settings → Fine-tune.
+      <br><br>${prayerSource === 'masjid'
+        ? 'The dashboard is showing the masjid’s own times today. The “Dashboard” column is the calculation, kept as a fallback and a sanity check.'
+        : 'Showing calculated times' + (prayerSourceNote ? ' — ' + esc(prayerSourceNote) : '') + '. The masjid’s times are used automatically whenever they can be read and pass the sanity checks.'}
     </div>`;
   document.getElementById('vd-overlay').style.display = 'flex';
 }

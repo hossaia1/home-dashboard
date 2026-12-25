@@ -55,7 +55,8 @@ const DEFAULT_DAYS = 90;
 // v8 = find events whose ID getEventById can't resolve (imported from Outlook)
 // v9 = optional guests on create (allow-listed), invitations emailed
 // v10 = habits backup to a Google Sheet (habits_put / habits_get)
-const SCRIPT_VERSION = 10;
+// v11 = Fridays: Dhuhr taken from the Jumuah event so the day still parses
+const SCRIPT_VERSION = 11;
 
 // Only these addresses can be invited through the bridge. The /exec URL is the
 // only credential, so without a list anyone holding it could make the family
@@ -372,11 +373,12 @@ function parseJsonLd(html) {
 
   var todayStr = Utilities.formatDate(new Date(), 'Europe/Helsinki', 'yyyy-MM-dd');
   var names = ['Fajr', 'Shuruq', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
-  var times = {}, jumuah = null;
+  var times = {}, jumuah = null, jumuahEventTime = null;
 
   events.forEach(function (ev) {
     var p = parts(ev.startDate);
     if (!p) return;
+    if (/Jumuah/i.test(ev.name) && p.date === todayStr) jumuahEventTime = p.time;
     // Deliberately IGNORE the schema.org "Jumuah Prayer" event. On this page it
     // reports the Dhuhr time (13:31) while both the visible page and masjidbox's
     // own data payload say 12:32 — their generator appears to derive it from
@@ -388,10 +390,16 @@ function parseJsonLd(html) {
     }
   });
 
+  // On Fridays the page publishes a Jumuah event *instead of* Dhuhr, and that
+  // event carries the Dhuhr time (see above). Use it as Dhuhr so the rest of
+  // Friday's times still come through; Jumu'ah itself is read separately.
+  var dhuhrFromJumuah = false;
+  if (!times.Dhuhr && jumuahEventTime) { times.Dhuhr = jumuahEventTime; dhuhrFromJumuah = true; }
+
   var missing = names.filter(function (n) { return !times[n]; });
   if (missing.length) return { ok: false, error: 'missing today: ' + missing.join(', ') };
 
-  return { ok: true, via: 'json-ld', source: 'masjidbox/damic',
+  return { ok: true, via: 'json-ld', source: 'masjidbox/damic', dhuhrFromJumuah: dhuhrFromJumuah,
            pageDate: todayStr, fetchedAt: new Date().toISOString(),
            times: times, jumuah: parseJumuah(html),
            daysPublished: countDays(events, parts) };
