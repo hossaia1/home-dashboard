@@ -1032,6 +1032,7 @@
       <div class="s-lbl" style="margin-top:6px">Masjid id</div>
       <input class="s-inp" id="s-mbx-masjid" placeholder="msj_…">
       <div class="s-hint" style="margin-top:4px">Publishable key from hub.masjidbox.com, with <code>https://hossaia1.github.io</code> added as an allowed origin. Stored only on this device.</div>
+      <div class="s-hint" id="s-mbx-end" style="margin-top:2px"></div>
     </div>
     <div class="s-sec">
       <div class="s-lbl">Calendar bridge URL (recommended)</div>
@@ -1090,7 +1091,7 @@
       <div style="display:flex;gap:10px;margin-top:6px">
         <button class="s-save-btn" style="flex:1;background:none;border-color:var(--border-2);color:var(--text-4)"
                 onclick="closeVerifyDetail()">Close</button>
-        <button class="s-save-btn" style="flex:1" onclick="maybeVerifyPrayerTimes(true).then(showVerifyDetail)">Check now</button>
+        <button class="s-save-btn" style="flex:1" id="vd-check" onclick="checkPrayerSourceNow()">Check now</button>
       </div>
     </div>
   </div>
@@ -1284,7 +1285,13 @@
 // ═══════════════════════════════════════════════════════════════
 // Settings (loaded from localStorage)
 // Darul Aman Islamic Center (DAMIC) on Masjidbox.
-const MBX_DEFAULT_MASJID = 'msj_6iu5el47f2';   // found via /v1/masjids/search; matches masjidbox.com/prayer-times/damic
+const MBX_DEFAULT_MASJID = 'msj_6iu5el47f2';
+// Masjidbox *publishable* key. Unlike the bridge URL or the iCal link this is
+// public by design: Masjidbox issues it to ship in website code, it can only
+// read public prayer times, and it only works from the origins allowed on it in
+// the Masjidbox console (https://hossaia1.github.io). Revoke it there if misused.
+// A key typed into Settings takes priority; if that one is rejected, this is used.
+const MBX_DEFAULT_KEY = 'mbx_pk_live_KDneTumGgCZ0TEJhBBiOBXitSDytOOn1qx7simWZ1Ei';   // found via /v1/masjids/search; matches masjidbox.com/prayer-times/damic
 
 let cfg = {
   location: 'Helsinki, Finland',
@@ -1479,7 +1486,7 @@ function loadSettings() {
   cfg.icalUrl      = localStorage.getItem('hd_ical_url')      || '';
   cfg.uiScale      = parseFloat(localStorage.getItem('hd_ui_scale') || '1');
   cfg.scriptUrl    = localStorage.getItem('hd_script_url')    || '';
-  cfg.mbxKey       = localStorage.getItem('hd_mbx_key')       || '';
+  cfg.mbxKey       = localStorage.getItem('hd_mbx_key')       || MBX_DEFAULT_KEY;
   cfg.mbxMasjid    = localStorage.getItem('hd_mbx_masjid')    || MBX_DEFAULT_MASJID;
   cfg.theme        = localStorage.getItem('hd_theme')         || 'dark';
   // Jumu'ah is read from the masjid's page by default rather than hardcoded —
@@ -1703,6 +1710,8 @@ function applySettingsUI() {
   document.getElementById('s-ical').value      = cfg.icalUrl;
   document.getElementById('s-script').value    = cfg.scriptUrl;
   document.getElementById('s-mbx-key').value   = cfg.mbxKey;
+  document.getElementById('s-mbx-end').textContent = cfg.mbxKey
+    ? `Saved key ends …${cfg.mbxKey.slice(-4)}, ${cfg.mbxKey.length} characters.` : '';
   document.getElementById('s-mbx-masjid').value = cfg.mbxMasjid;
   document.getElementById('s-jumuah-on').checked = cfg.jumuahEnabled;
   applyJumuahUI();
@@ -1726,8 +1735,9 @@ async function saveSettings() {
   const newKey = document.getElementById('s-mbx-key').value.trim();
   const newMasjid = document.getElementById('s-mbx-masjid').value.trim() || MBX_DEFAULT_MASJID;
   if (newKey !== cfg.mbxKey || newMasjid !== cfg.mbxMasjid) localStorage.removeItem('hd_mbx_week');
-  cfg.mbxKey = newKey; cfg.mbxMasjid = newMasjid;
-  localStorage.setItem('hd_mbx_key', cfg.mbxKey);
+  cfg.mbxKey = newKey || MBX_DEFAULT_KEY; cfg.mbxMasjid = newMasjid;
+  if (cfg.mbxKey === MBX_DEFAULT_KEY) localStorage.removeItem('hd_mbx_key');
+  else localStorage.setItem('hd_mbx_key', cfg.mbxKey);
   localStorage.setItem('hd_mbx_masjid', cfg.mbxMasjid);
   cfg.jumuahTime    = document.getElementById('s-jumuah').value || '';
   cfg.jumuahEnabled = document.getElementById('s-jumuah-on').checked;
@@ -2029,6 +2039,7 @@ function hhmmToMin(t) { const [h, m] = t.split(':').map(Number); return h * 60 +
 // masjid publishes reaches the dashboard the same day.
 const MBX_API = 'https://hub.masjidbox.com/v1/masjids/';
 let mbxReportLink = '';
+let mbxStatus = null;   // { ok, msg, at } — shown in the "Dashboard vs masjid" dialog
 
 async function fetchMasjidboxWeek() {
   const ctl = new AbortController();
@@ -2057,9 +2068,21 @@ async function masjidboxDay(today) {
   if (week && week.masjid !== cfg.mbxMasjid) week = null;
   const hasToday = w => w && w.data.some(d => d.date === today);
   if (!hasToday(week) || Date.now() - week.fetchedAt > 6 * 3600000) {
-    try { week = await fetchMasjidboxWeek(); }
+    try {
+      try { week = await fetchMasjidboxWeek(); }
+      catch (e) {
+        // A mistyped key in Settings shouldn't cost the masjid's times: retry
+        // with the built-in key and forget the bad one.
+        if (/HTTP 401/.test(e.message) && cfg.mbxKey !== MBX_DEFAULT_KEY) {
+          cfg.mbxKey = MBX_DEFAULT_KEY;
+          localStorage.removeItem('hd_mbx_key');
+          week = await fetchMasjidboxWeek();
+        } else throw e;
+      }
+      mbxStatus = { ok: true, msg: 'read ' + week.data.length + ' days', at: Date.now() }; }
     catch (e) {
       prayerSourceNote = e.name === 'AbortError' ? 'Masjidbox timed out' : e.message;
+      mbxStatus = { ok: false, msg: prayerSourceNote, at: Date.now() };
       masjidRetryAt = Date.now() + 30 * 60000;
       if (!hasToday(week)) return null;      // otherwise carry on with the stored week
     }
@@ -2305,7 +2328,7 @@ function renderVerifyState() {
   if (!host) return;
   const old = host.querySelector('.verify-chip');
   if (old) old.remove();
-  if (!cfg.scriptUrl) return;
+  if (!cfg.scriptUrl && !cfg.mbxKey) return;
 
   const v = loadVerify();
   const stale = daysSince(v.lastOk);
@@ -2379,11 +2402,31 @@ function showVerifyDetail() {
     <div class="vd-note">
       ${v.lastOk ? 'Last verified ' + new Date(v.lastOk).toLocaleString() : 'Never verified successfully.'}
       ${v.error ? '<br><span style="color:var(--coral)">Last attempt failed: ' + v.error + '</span>' : ''}
+      <br><br><b>Masjidbox:</b> ${!cfg.mbxKey ? 'no key saved in Settings'
+        : mbxStatus ? (mbxStatus.ok ? '✓ ' : '<span style="color:var(--coral)">✗ </span>') + esc(mbxStatus.msg) +
+          ' (' + new Date(mbxStatus.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ')'
+        : 'using times stored earlier'} · masjid id ${esc(cfg.mbxMasjid || '—')}
       <br><br>${prayerSource === 'masjid'
         ? 'The dashboard is showing the masjid’s own times today. The “Dashboard” column is the calculation, kept as a fallback and a sanity check.'
         : 'Showing calculated times' + (prayerSourceNote ? ' — ' + esc(prayerSourceNote) : '') + '. The masjid’s times are used automatically whenever they can be read and pass the sanity checks.'}
     </div>`;
   document.getElementById('vd-overlay').style.display = 'flex';
+}
+// "Check now": fetch from Masjidbox again (ignoring the stored week), then
+// re-render. Gives visible feedback, since a repeat of the same result looked
+// like the button did nothing.
+async function checkPrayerSourceNow() {
+  const btn = document.getElementById('vd-check');
+  if (btn) { btn.disabled = true; btn.textContent = 'Checking…'; }
+  try {
+    localStorage.removeItem('hd_mbx_week');
+    masjidRetryAt = 0;
+    await fetchPrayerTimes();
+    if (prayerSource !== 'masjid' && cfg.scriptUrl) await maybeVerifyPrayerTimes(true);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Check now'; }
+    showVerifyDetail();
+  }
 }
 function closeVerifyDetail() { document.getElementById('vd-overlay').style.display = 'none'; }
 
@@ -4984,8 +5027,23 @@ async function requestWakeLock() {
 // ═══════════════════════════════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════════════════════════════
+// One-tap setup: opening …/home-dashboard/#mbx=mbx_pk_live_… stores the
+// Masjidbox key, so nobody has to retype a key full of O/0 and l/1 on a
+// tablet. Only publishable keys are accepted (they're public by design), and
+// the fragment never reaches a server. It's removed from the address bar at once.
+function importKeyFromHash() {
+  const m = /[#&]mbx=(mbx_pk_live_[A-Za-z0-9]+)/.exec(location.hash || '');
+  if (!m) return false;
+  localStorage.setItem('hd_mbx_key', m[1]);
+  localStorage.removeItem('hd_mbx_week');
+  history.replaceState(null, '', location.pathname + location.search);
+  return true;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  const keyImported = importKeyFromHash();
   loadSettings();
+  if (keyImported) setTimeout(() => celebrate('Masjidbox key saved', 'ending …' + cfg.mbxKey.slice(-4), true), 1500);
   applySettingsUI();
   updateCityLabels();
   drawMarkers();
