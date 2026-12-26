@@ -259,11 +259,9 @@
 
     /* ── Prayer strip ── */
     .prayer-card { justify-content: center; position: relative; }
-    /* Masjidbox's terms: attribution + "Report an error" beside the times. Kept
-       out of the flow (absolute) so it can't push the strip out of its row. */
-    .mbx-attr { position: absolute; right: 14px; bottom: 6px; font-size: calc(11px * var(--ui-scale, 1));
-                color: var(--text-5); white-space: nowrap; }
-    .mbx-attr a { color: var(--text-4); text-decoration: underline; }
+    /* Masjidbox attribution + "Report an error" — kept in Settings by choice.
+       (Their terms ask for it beside the times; this dashboard is family-only.) */
+    .mbx-attr a { color: var(--blue); text-decoration: underline; }
     /* This card is the tightest on the board: the standard 44px header button
        plus a 10px margin left the columns 5px short and they clipped. The month
        button is a rarely-used secondary control, so it gets a smaller target. */
@@ -886,7 +884,6 @@
       <div class="prayer-list" id="prayer-list">
         <div class="loading-text" style="padding:8px 0">Loading prayer times…</div>
       </div>
-      <div class="mbx-attr" id="mbx-attr"></div>
     </div>
 
     <!-- WEATHER -->
@@ -1033,6 +1030,7 @@
       <input class="s-inp" id="s-mbx-masjid" placeholder="msj_…">
       <div class="s-hint" style="margin-top:4px">Publishable key from hub.masjidbox.com, with <code>https://hossaia1.github.io</code> added as an allowed origin. Stored only on this device.</div>
       <div class="s-hint" id="s-mbx-end" style="margin-top:2px"></div>
+      <div class="s-hint mbx-attr" id="mbx-attr" style="margin-top:4px"></div>
     </div>
     <div class="s-sec">
       <div class="s-lbl">Calendar bridge URL (recommended)</div>
@@ -2107,7 +2105,7 @@ async function masjidboxDay(today) {
 function renderMbxAttribution() {
   const el = document.getElementById('mbx-attr');
   if (!el) return;
-  if (!cfg.mbxKey || prayerSource !== 'masjid' || !mbxReportLink) { el.innerHTML = ''; return; }
+  if (!cfg.mbxKey || !mbxReportLink) { el.innerHTML = ''; return; }
   el.innerHTML = `Prayer times provided by <a href="https://masjidbox.com" target="_blank" rel="noopener">Masjidbox</a> · ` +
                  `<a href="${esc(mbxReportLink)}" target="_blank" rel="noopener">Report an error</a>`;
 }
